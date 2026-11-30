@@ -3,7 +3,7 @@
 require "spec_helper"
 
 RSpec.describe Blacklight::Solr::Response::Group, :api do
-  subject do
+  subject(:first_group) do
     group.groups.first
   end
 
@@ -25,34 +25,34 @@ RSpec.describe Blacklight::Solr::Response::Group, :api do
 
   describe "#doclist" do
     it "is the raw list of documents from solr" do
-      expect(subject.doclist).to be_a Hash
-      expect(subject.doclist['docs'].first[:id]).to eq 1
+      expect(first_group.doclist).to be_a Hash
+      expect(first_group.doclist['docs'].first[:id]).to eq 1
     end
   end
 
   describe "#total" do
     it "is the number of results found in a group" do
-      expect(subject.total).to eq 2
+      expect(first_group.total).to eq 2
     end
   end
 
   describe "#start" do
     it "is the offset for the results in the group" do
-      expect(subject.start).to eq 0
+      expect(first_group.start).to eq 0
     end
   end
 
   describe "#docs" do
     it "is a list of SolrDocuments" do
-      expect(subject.docs).to all(be_a SolrDocument)
+      expect(first_group.docs).to all(be_a SolrDocument)
 
-      expect(subject.docs.first.id).to eq 1
+      expect(first_group.docs.first.id).to eq 1
     end
   end
 
   describe "#field" do
     it "is the field the group belongs to" do
-      expect(subject.field).to eq "result_group_ssi"
+      expect(first_group.field).to eq "result_group_ssi"
     end
   end
 end

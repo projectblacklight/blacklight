@@ -1,22 +1,22 @@
 # frozen_string_literal: true
 
 RSpec.describe Blacklight::NestedOpenStructWithHashAccess do
-  subject { described_class.new(Blacklight::OpenStructWithHashAccess) }
+  subject(:ostruct) { described_class.new(Blacklight::OpenStructWithHashAccess) }
 
   describe '#key' do
     context 'with an object provided by the initializer' do
-      subject { described_class.new(Blacklight::OpenStructWithHashAccess, a: { b: 1 }) }
+      subject(:ostruct) { described_class.new(Blacklight::OpenStructWithHashAccess, a: { b: 1 }) }
 
       it 'copies the key to the initialized value' do
-        expect(subject.a).to have_attributes key: :a, b: 1
+        expect(ostruct.a).to have_attributes key: :a, b: 1
       end
     end
 
     context 'with an object provided through assignment' do
       it 'copies the key to the initialized value' do
-        subject.a!
+        ostruct.a!
 
-        expect(subject.a).to have_attributes key: :a
+        expect(ostruct.a).to have_attributes key: :a
       end
     end
   end
@@ -36,27 +36,27 @@ RSpec.describe Blacklight::NestedOpenStructWithHashAccess do
   end
 
   describe '#<<' do
-    subject { described_class.new(Blacklight::Configuration::Field) }
+    subject(:ostruct) { described_class.new(Blacklight::Configuration::Field) }
 
     it 'includes the key in the hash' do
-      subject << :blah
-      expect(subject.blah).to have_attributes(key: :blah)
+      ostruct << :blah
+      expect(ostruct.blah).to have_attributes(key: :blah)
     end
   end
 
   describe 'adding new parameters' do
-    subject { described_class.new(Blacklight::Configuration::Field) }
+    subject(:ostruct) { described_class.new(Blacklight::Configuration::Field) }
 
     it 'strips the trailing !' do
-      subject.blah!
-      expect(subject.blah).to have_attributes(key: :blah)
-      expect(subject.keys).to eq [:blah]
+      ostruct.blah!
+      expect(ostruct.blah).to have_attributes(key: :blah)
+      expect(ostruct.keys).to eq [:blah]
     end
 
     it 'supports direct assignment' do
-      subject.blah = '123'
-      expect(subject.blah).to eq '123'
-      expect(subject.keys).to eq [:blah]
+      ostruct.blah = '123'
+      expect(ostruct.blah).to eq '123'
+      expect(ostruct.keys).to eq [:blah]
     end
   end
 end

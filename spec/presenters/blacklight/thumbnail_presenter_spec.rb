@@ -129,7 +129,7 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
   end
 
   describe "#thumbnail_tag" do
-    subject { presenter.thumbnail_tag }
+    subject(:thumbnail_tag) { presenter.thumbnail_tag }
 
     context "when thumbnail_method is configured" do
       let(:config) do
@@ -144,15 +144,15 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
         it "calls the provided thumbnail method" do
           allow(view_context).to receive(:link_to_document).with(document, "some-thumbnail", {})
                                                            .and_return("link")
-          expect(subject).to eq "link"
+          expect(thumbnail_tag).to eq "link"
           expect(view_context).to have_received(:xyz)
         end
 
         context "when url options have :suppress_link" do
-          subject { presenter.thumbnail_tag({}, suppress_link: true) }
+          subject(:thumbnail_tag) { presenter.thumbnail_tag({}, suppress_link: true) }
 
           it "does not link to the document" do
-            expect(subject).to eq "some-thumbnail"
+            expect(thumbnail_tag).to eq "some-thumbnail"
           end
         end
       end
@@ -175,12 +175,12 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
         allow(document).to receive(:fetch).with(:xyz, nil).and_return("http://example.com/some.jpg")
         allow(view_context).to receive(:image_tag).with("http://example.com/some.jpg", {}).and_return('<img src="image.jpg">')
         allow(view_context).to receive(:link_to_document)
-        subject
+        thumbnail_tag
         expect(view_context).to have_received(:link_to_document).with(document, '<img src="image.jpg">', {})
       end
 
       it "returns nil if no thumbnail is in the document" do
-        expect(subject).to be_nil
+        expect(thumbnail_tag).to be_nil
       end
     end
 
@@ -236,7 +236,7 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
     end
 
     context "when a thumbnail and a default_thumbnail are both configured" do
-      subject { presenter.thumbnail_tag(image_options, suppress_link: true) }
+      subject(:thumbnail_tag) { presenter.thumbnail_tag(image_options, suppress_link: true) }
 
       let(:view_context) { ActionView::Base.empty }
       let(:image_options) { { alt: '' } }
@@ -246,24 +246,24 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
       end
 
       it "renders the default thumbnail and the thumbnail together, so the default can show until the thumbnail loads" do
-        expect(subject).to have_css '.thumbnail-stack .thumbnail-fallback img[src="http://example.com/default.png"]'
-        expect(subject).to have_css '.thumbnail-stack > img[src="http://example.com/some.jpg"]'
+        expect(thumbnail_tag).to have_css '.thumbnail-stack .thumbnail-fallback img[src="http://example.com/default.png"]'
+        expect(thumbnail_tag).to have_css '.thumbnail-stack > img[src="http://example.com/some.jpg"]'
       end
 
       it "puts the thumbnail last, so it paints over the default thumbnail" do
-        expect(subject).to have_css '.thumbnail-stack > .thumbnail-fallback:first-child + img:last-child'
+        expect(thumbnail_tag).to have_css '.thumbnail-stack > .thumbnail-fallback:first-child + img:last-child'
       end
 
       it "leaves the default thumbnail out of the accessibility tree" do
-        expect(subject).to have_css '.thumbnail-fallback[aria-hidden="true"]'
+        expect(thumbnail_tag).to have_css '.thumbnail-fallback[aria-hidden="true"]'
       end
 
       context "with an id in the image options" do
         let(:image_options) { { alt: '', id: 'thumb' } }
 
         it "keeps the id on the thumbnail alone" do
-          expect(subject).to have_css 'img#thumb[src="http://example.com/some.jpg"]'
-          expect(subject).to have_css '[id="thumb"]', count: 1
+          expect(thumbnail_tag).to have_css 'img#thumb[src="http://example.com/some.jpg"]'
+          expect(thumbnail_tag).to have_css '[id="thumb"]', count: 1
         end
       end
 
@@ -271,15 +271,15 @@ RSpec.describe Blacklight::ThumbnailPresenter, type: :presenter do
         let(:document) { SolrDocument.new }
 
         it "renders the default thumbnail alone" do
-          expect(subject).to have_css 'img[src="http://example.com/default.png"]'
-          expect(subject).to have_no_css '.thumbnail-stack'
+          expect(thumbnail_tag).to have_css 'img[src="http://example.com/default.png"]'
+          expect(thumbnail_tag).to have_no_css '.thumbnail-stack'
         end
 
         context "with an id in the image options" do
           let(:image_options) { { alt: '', id: 'thumb' } }
 
           it "keeps the id on the default thumbnail" do
-            expect(subject).to have_css 'img#thumb[src="http://example.com/default.png"]'
+            expect(thumbnail_tag).to have_css 'img#thumb[src="http://example.com/default.png"]'
           end
         end
       end

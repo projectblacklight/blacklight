@@ -67,7 +67,7 @@ RSpec.describe Blacklight::UrlHelperBehavior do
     end
 
     context "without current search context" do
-      subject { helper.link_back_to_catalog }
+      subject(:link_back_to_catalog) { helper.link_back_to_catalog }
 
       before do
         controller.request.assign_parameters(Rails.application.routes, 'catalog', 'show', { id: '123' }, '/catalog/123', [:controller, :action, :id])
@@ -75,7 +75,7 @@ RSpec.describe Blacklight::UrlHelperBehavior do
       end
 
       it "links to the catalog" do
-        expect(subject).to eq '<a href="/catalog">Back to Search</a>'
+        expect(link_back_to_catalog).to eq '<a href="/catalog">Back to Search</a>'
       end
     end
 

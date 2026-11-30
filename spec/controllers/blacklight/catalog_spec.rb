@@ -6,7 +6,7 @@ RSpec.describe Blacklight::Catalog do
   let(:controller) { Class.new(ApplicationController) { include Blacklight::Catalog }.new }
 
   describe "#search_state" do
-    subject { controller.send(:search_state) }
+    subject(:search_state) { controller.send(:search_state) }
 
     let(:raw_params) { ActiveSupport::HashWithIndifferentAccess.new a: 1 }
     let(:params) { ActionController::Parameters.new raw_params }
@@ -17,8 +17,8 @@ RSpec.describe Blacklight::Catalog do
     end
 
     it "creates a path object" do
-      expect(subject).to be_a Blacklight::SearchState
-      expect(subject.params).to eq raw_params
+      expect(search_state).to be_a Blacklight::SearchState
+      expect(search_state.params).to eq raw_params
     end
   end
 end

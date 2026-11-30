@@ -107,31 +107,31 @@ RSpec.describe Blacklight::FacetPaginator, :api do
   end
 
   describe "params_for_resort_url" do
-    subject { described_class.new([], offset: 100, limit: limit, sort: 'index') }
+    subject(:facet_paginator) { described_class.new([], offset: 100, limit: limit, sort: 'index') }
 
     let(:sort_key) { described_class.request_keys[:sort] }
     let(:page_key) { described_class.request_keys[:page] }
 
     it 'knows a manually set sort, and produce proper sort url' do
-      expect(subject.sort).to eq 'index'
+      expect(facet_paginator.sort).to eq 'index'
 
-      click_params = subject.params_for_resort_url('count', {}.with_indifferent_access)
+      click_params = facet_paginator.params_for_resort_url('count', {}.with_indifferent_access)
 
       expect(click_params[sort_key]).to eq 'count'
       expect(click_params[page_key]).to be_nil
     end
 
     context 'when sorting by "count"' do
-      subject { described_class.new([]) }
+      subject(:facet_paginator) { described_class.new([]) }
 
       let(:params) { ActiveSupport::HashWithIndifferentAccess.new 'facet.prefix': 'A' }
 
       it 'includes the prefix filter for "index" sorting' do
-        expect(subject.params_for_resort_url('index', params)).to include 'facet.prefix': 'A'
+        expect(facet_paginator.params_for_resort_url('index', params)).to include 'facet.prefix': 'A'
       end
 
       it 'removes the prefix filter' do
-        expect(subject.params_for_resort_url('count', params)).not_to include 'facet.prefix': 'A'
+        expect(facet_paginator.params_for_resort_url('count', params)).not_to include 'facet.prefix': 'A'
       end
     end
   end
@@ -159,11 +159,11 @@ RSpec.describe Blacklight::FacetPaginator, :api do
   end
 
   describe "#as_json" do
-    subject { described_class.new([book], offset: 0, limit: nil).as_json }
+    subject(:json) { described_class.new([book], offset: 0, limit: nil).as_json }
 
     it "is well structured" do
-      expect(subject).to eq("items" => [{ "hits" => "792", "value" => "Book" }], "limit" => nil,
-                            "offset" => 0, "sort" => nil)
+      expect(json).to eq("items" => [{ "hits" => "792", "value" => "Book" }], "limit" => nil,
+                         "offset" => 0, "sort" => nil)
     end
   end
 

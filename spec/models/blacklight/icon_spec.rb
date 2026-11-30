@@ -16,38 +16,38 @@ RSpec.describe Blacklight::Icon do
 
   describe '#svg' do
     it 'returns a string' do
-      expect(subject.svg).to be_an String
+      expect(instance.svg).to be_an String
     end
 
     it 'returns raw svg' do
-      expect(Capybara.string(subject.svg))
+      expect(Capybara.string(instance.svg))
         .to have_css 'svg[width="24"]'
     end
 
     it 'adds role="img"' do
-      expect(Capybara.string(subject.svg))
+      expect(Capybara.string(instance.svg))
         .to have_css 'svg[role="img"]'
     end
 
     it 'adds title' do
-      expect(Capybara.string(subject.svg))
+      expect(Capybara.string(instance.svg))
         .to have_css 'title', text: 'Test'
     end
 
     context 'when label is false' do
-      subject { described_class.new(:test, classes: 'awesome', aria_hidden: true, label: false) }
+      subject(:icon) { described_class.new(:test, classes: 'awesome', aria_hidden: true, label: false) }
 
       it 'does not add title' do
-        expect(Capybara.string(subject.svg))
+        expect(Capybara.string(icon.svg))
           .to have_no_css 'title', text: 'Test'
       end
     end
 
     context 'with a label context' do
-      subject { described_class.new(:test, classes: 'awesome', aria_hidden: true, additional_options: { label_context: 'foo' }) }
+      subject(:icon) { described_class.new(:test, classes: 'awesome', aria_hidden: true, additional_options: { label_context: 'foo' }) }
 
       it 'adds title' do
-        expect(Capybara.string(subject.svg))
+        expect(Capybara.string(icon.svg))
           .to have_css 'title', text: 'Test'
       end
     end
@@ -55,29 +55,29 @@ RSpec.describe Blacklight::Icon do
 
   describe '#options' do
     it 'applies options classes and default class' do
-      expect(subject.options[:class]).to eq 'blacklight-icons blacklight-icon-test awesome'
+      expect(instance.options[:class]).to eq 'blacklight-icons blacklight-icon-test awesome'
     end
 
     it 'applies options aria-hidden=true' do
-      expect(subject.options[:'aria-hidden']).to be true
+      expect(instance.options[:'aria-hidden']).to be true
     end
 
     context 'without options' do
-      subject { described_class.new(:view) }
+      subject(:icon) { described_class.new(:view) }
 
       it 'applies default class with no options' do
-        expect(subject.options[:class]).to eq 'blacklight-icons blacklight-icon-view'
+        expect(icon.options[:class]).to eq 'blacklight-icons blacklight-icon-view'
       end
 
       it 'has no aria-hidden attribute with no options' do
-        expect(subject.options[:'aria-hidden']).to be_nil
+        expect(icon.options[:'aria-hidden']).to be_nil
       end
     end
   end
 
   describe '#path' do
     it 'prepends blacklight and sufixes .svg' do
-      expect(subject.path).to eq 'blacklight/test.svg'
+      expect(instance.path).to eq 'blacklight/test.svg'
     end
   end
 

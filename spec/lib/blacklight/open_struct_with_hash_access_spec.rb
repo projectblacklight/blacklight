@@ -47,7 +47,7 @@ RSpec.describe Blacklight::OpenStructWithHashAccess do
   end
 
   describe "#key?" do
-    subject do
+    subject(:ostruct) do
       h = described_class.new
       h[:a] = 1
       h[:b] = 2
@@ -55,38 +55,38 @@ RSpec.describe Blacklight::OpenStructWithHashAccess do
     end
 
     it "is true if the key exists" do
-      expect(subject.key?(:a)).to be true
+      expect(ostruct.key?(:a)).to be true
     end
 
     it "is false if the key does not exist" do
-      expect(subject.key?(:c)).to be false
+      expect(ostruct.key?(:c)).to be false
     end
   end
 
   describe "#replace" do
-    subject { described_class.new a: 1 }
+    subject(:ostruct) { described_class.new a: 1 }
 
     it "can use #replace to reorder the hash" do
-      subject.replace b: 1
-      expect(subject.b).to eq 1
+      ostruct.replace b: 1
+      expect(ostruct.b).to eq 1
     end
   end
 
   describe "#sort_by" do
-    subject { described_class.new c: 3, b: 1, a: 2 }
+    subject(:ostruct) { described_class.new c: 3, b: 1, a: 2 }
 
     it "sorts the underlying hash" do
-      sorted = subject.sort_by { |_k, v| v }
+      sorted = ostruct.sort_by { |_k, v| v }
       expect(sorted.keys).to contain_exactly(:b, :a, :c)
     end
   end
 
   describe "#sort_by!" do
-    subject { described_class.new c: 3, b: 1, a: 2 }
+    subject(:ostruct) { described_class.new c: 3, b: 1, a: 2 }
 
     it "sorts the underlying hash" do
-      subject.sort_by! { |_k, v| v }
-      expect(subject.keys).to contain_exactly(:b, :a, :c)
+      ostruct.sort_by! { |_k, v| v }
+      expect(ostruct.keys).to contain_exactly(:b, :a, :c)
     end
   end
 
@@ -140,33 +140,33 @@ RSpec.describe Blacklight::OpenStructWithHashAccess do
   end
 
   describe "#to_json" do
-    subject { described_class.new a: 1, b: 2 }
+    subject(:ostruct) { described_class.new a: 1, b: 2 }
 
     it "serializes as json" do
-      expect(subject.to_json).to eq({ a: 1, b: 2 }.to_json)
+      expect(ostruct.to_json).to eq({ a: 1, b: 2 }.to_json)
     end
   end
 
   describe "#deep_dup" do
-    subject { described_class.new a: 1, b: { c: 1 } }
+    subject(:ostruct) { described_class.new a: 1, b: { c: 1 } }
 
     it "duplicates nested hashes" do
-      copy = subject.deep_dup
+      copy = ostruct.deep_dup
       copy.a = 2
       copy.b[:c] = 2
 
-      expect(subject.a).to eq 1
-      expect(subject.b[:c]).to eq 1
+      expect(ostruct.a).to eq 1
+      expect(ostruct.b[:c]).to eq 1
       expect(copy.a).to eq 2
       expect(copy.b[:c]).to eq 2
     end
   end
 
   describe "#try" do
-    subject { described_class.new a: 1 }
+    subject(:ostruct) { described_class.new a: 1 }
 
     it "works (and doesn't throw a stack error...)" do
-      expect(subject.try(:a)).to eq 1
+      expect(ostruct.try(:a)).to eq 1
     end
   end
 end

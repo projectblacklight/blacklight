@@ -23,13 +23,13 @@ RSpec.describe Blacklight::Solr::Repository, :api do
     it "uses the document-specific solr path" do
       blacklight_config.document_solr_path = 'abc'
       blacklight_config.solr_path = 'xyz'
-      allow(subject.connection).to receive(:send_and_receive).with('abc', anything).and_return(mock_response)
-      expect(subject.find("123")).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('abc', anything).and_return(mock_response)
+      expect(repository.find("123")).to be_a Blacklight::Solr::Response
     end
 
     it "uses a default :qt param" do
-      allow(subject.connection).to receive(:send_and_receive).with('get', hash_including(params: hash_including(ids: '123'))).and_return(mock_response)
-      expect(subject.find("123", {})).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('get', hash_including(params: hash_including(ids: '123'))).and_return(mock_response)
+      expect(repository.find("123", {})).to be_a Blacklight::Solr::Response
     end
 
     context "without a document solr path configured" do
@@ -39,15 +39,15 @@ RSpec.describe Blacklight::Solr::Repository, :api do
 
       it "uses the default solr path" do
         blacklight_config.solr_path = 'xyz'
-        allow(subject.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
-        expect(subject.find("123")).to be_a Blacklight::Solr::Response
+        allow(repository.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
+        expect(repository.find("123")).to be_a Blacklight::Solr::Response
       end
     end
 
     it "preserves the class of the incoming params" do
       doc_params = ActiveSupport::HashWithIndifferentAccess.new
-      allow(subject.connection).to receive(:send_and_receive).with('get', anything).and_return(mock_response)
-      response = subject.find("123", doc_params)
+      allow(repository.connection).to receive(:send_and_receive).with('get', anything).and_return(mock_response)
+      response = repository.find("123", doc_params)
       expect(response).to be_a Blacklight::Solr::Response
       expect(response.params).to be_a ActiveSupport::HashWithIndifferentAccess
     end
@@ -57,16 +57,16 @@ RSpec.describe Blacklight::Solr::Repository, :api do
     context 'with a configured fetch_many_documents_path' do
       it 'uses the path' do
         blacklight_config.fetch_many_documents_path = 'documents'
-        allow(subject.connection).to receive(:send_and_receive).with('documents', anything).and_return(mock_response)
-        expect(subject.find_many({})).to be_a Blacklight::Solr::Response
+        allow(repository.connection).to receive(:send_and_receive).with('documents', anything).and_return(mock_response)
+        expect(repository.find_many({})).to be_a Blacklight::Solr::Response
       end
     end
 
     context 'without a configured fetch_many_documents_path' do
       it 'falls back to the search path' do
         blacklight_config.solr_path = 'xyz'
-        allow(subject.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
-        expect(subject.find_many({})).to be_a Blacklight::Solr::Response
+        allow(repository.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
+        expect(repository.find_many({})).to be_a Blacklight::Solr::Response
       end
     end
   end
@@ -75,47 +75,47 @@ RSpec.describe Blacklight::Solr::Repository, :api do
     context 'with positional params' do
       it "uses the search-specific solr path" do
         blacklight_config.solr_path = 'xyz'
-        allow(subject.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
+        allow(repository.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
         allow(Blacklight.deprecation).to receive(:warn)
-        expect(subject.search({})).to be_a Blacklight::Solr::Response
+        expect(repository.search({})).to be_a Blacklight::Solr::Response
       end
     end
 
     it "uses the search-specific solr path" do
       blacklight_config.solr_path = 'xyz'
-      allow(subject.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
-      expect(subject.search(params: {})).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
+      expect(repository.search(params: {})).to be_a Blacklight::Solr::Response
     end
 
     it "can be called with no args" do
       blacklight_config.solr_path = 'xyz'
-      allow(subject.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
-      expect(subject.search).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('xyz', anything).and_return(mock_response)
+      expect(repository.search).to be_a Blacklight::Solr::Response
     end
 
     it "uses the default solr path" do
-      allow(subject.connection).to receive(:send_and_receive).with('select', anything).and_return(mock_response)
-      expect(subject.search(params: {})).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('select', anything).and_return(mock_response)
+      expect(repository.search(params: {})).to be_a Blacklight::Solr::Response
     end
 
     it "uses a default :qt param" do
       blacklight_config.qt = 'xyz'
-      allow(subject.connection).to receive(:send_and_receive).with('select', hash_including(params: { qt: 'xyz' })).and_return(mock_response)
-      expect(subject.search(params: {})).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('select', hash_including(params: { qt: 'xyz' })).and_return(mock_response)
+      expect(repository.search(params: {})).to be_a Blacklight::Solr::Response
     end
 
     it "uses the provided :qt param" do
       blacklight_config.qt = 'xyz'
-      allow(subject.connection).to receive(:send_and_receive).with('select', hash_including(params: { qt: 'abc' })).and_return(mock_response)
-      expect(subject.search(params: { qt: 'abc' })).to be_a Blacklight::Solr::Response
+      allow(repository.connection).to receive(:send_and_receive).with('select', hash_including(params: { qt: 'abc' })).and_return(mock_response)
+      expect(repository.search(params: { qt: 'abc' })).to be_a Blacklight::Solr::Response
     end
 
     it "preserves the class of the incoming params" do
       search_params = ActiveSupport::HashWithIndifferentAccess.new
       search_params[:q] = "query"
-      allow(subject.connection).to receive(:send_and_receive).with('select', anything).and_return(mock_response)
+      allow(repository.connection).to receive(:send_and_receive).with('select', anything).and_return(mock_response)
 
-      response = subject.search(params: search_params)
+      response = repository.search(params: search_params)
       expect(response).to be_a Blacklight::Solr::Response
       expect(response.params).to be_a ActiveSupport::HashWithIndifferentAccess
     end
@@ -123,17 +123,17 @@ RSpec.describe Blacklight::Solr::Repository, :api do
     it "calls send_and_receive with params returned from request factory method" do
       expect(blacklight_config.http_method).to eq :get
       input_params = { q: all_docs_query }
-      allow(subject.connection).to receive(:send_and_receive) do |path, params|
+      allow(repository.connection).to receive(:send_and_receive) do |path, params|
         expect(path).to eq 'select'
         expect(params[:method]).to eq :get
         expect(params[:params]).to include input_params
       end.and_return('response' => { 'docs' => [] })
-      subject.search(params: input_params)
+      repository.search(params: input_params)
     end
 
     it "raises a Blacklight exception if RSolr can't connect to the Solr instance" do
       allow(repository.connection).to receive(:send_and_receive).and_raise(Errno::ECONNREFUSED)
-      expect { subject.search(params: {}) }.to raise_exception(/Unable to connect to Solr instance/)
+      expect { repository.search(params: {}) }.to raise_exception(/Unable to connect to Solr instance/)
     end
 
     it "raises a Blacklight exception if RSolr raises a timeout error connecting to Solr instance" do
@@ -141,16 +141,16 @@ RSpec.describe Blacklight::Solr::Repository, :api do
       allow(rsolr_timeout).to receive(:to_s).and_return("mocked RSolr timeout")
 
       allow(repository.connection).to receive(:send_and_receive).and_raise(rsolr_timeout)
-      expect { subject.search(params: {}) }.to raise_exception(Blacklight::Exceptions::RepositoryTimeout, /Timeout connecting to Solr instance/)
+      expect { repository.search(params: {}) }.to raise_exception(Blacklight::Exceptions::RepositoryTimeout, /Timeout connecting to Solr instance/)
     end
 
     it "instruments the request with ActiveSupport::Notifications" do
-      allow(subject.connection).to receive(:send_and_receive).and_return(mock_response)
+      allow(repository.connection).to receive(:send_and_receive).and_return(mock_response)
 
       payload = nil
       callback = ->(event) { payload = event.payload }
       ActiveSupport::Notifications.subscribed(callback, "solr_request.blacklight") do
-        subject.search(params: {})
+        repository.search(params: {})
       end
 
       expect(payload).to include(path: 'select', method: :get)
@@ -158,12 +158,12 @@ RSpec.describe Blacklight::Solr::Repository, :api do
 
     it "instruments a json query dsl request as post, regardless of http_method configuration" do
       blacklight_config.http_method = :get
-      allow(subject.connection).to receive(:send_and_receive).and_return(mock_response)
+      allow(repository.connection).to receive(:send_and_receive).and_return(mock_response)
 
       payload = nil
       callback = ->(event) { payload = event.payload }
       ActiveSupport::Notifications.subscribed(callback, "solr_request.blacklight") do
-        subject.search(params: { json: { query: 'foo' } })
+        repository.search(params: { json: { query: 'foo' } })
       end
 
       expect(payload).to include(method: :post)
@@ -216,10 +216,10 @@ RSpec.describe Blacklight::Solr::Repository, :api do
 
         it "uses the default solr path" do
           blacklight_config.solr_path = 'xyz'
-          allow(subject.connection).to receive(:send_and_receive) do |path|
+          allow(repository.connection).to receive(:send_and_receive) do |path|
             expect(path).to eq 'xyz'
           end
-          subject.search(params: input_params)
+          repository.search(params: input_params)
         end
       end
 
@@ -229,10 +229,10 @@ RSpec.describe Blacklight::Solr::Repository, :api do
         end
 
         it "uses the configured json_solr_path" do
-          allow(subject.connection).to receive(:send_and_receive) do |path|
+          allow(repository.connection).to receive(:send_and_receive) do |path|
             expect(path).to eq 'my-great-json'
           end
-          subject.search(params: input_params)
+          repository.search(params: input_params)
         end
       end
     end
@@ -246,7 +246,7 @@ RSpec.describe Blacklight::Solr::Repository, :api do
     end
 
     it "sends a post request to solr and get a response back" do
-      response = subject.search(params: { q: all_docs_query })
+      response = repository.search(params: { q: all_docs_query })
       expect(response.docs.length).to be >= 1
     end
   end
@@ -273,18 +273,18 @@ RSpec.describe Blacklight::Solr::Repository, :api do
 
     before do
       allow(Blacklight).to receive(:logger).and_return(test_logger)
-      allow(subject.connection).to receive(:send_and_receive).and_return(mock_response)
+      allow(repository.connection).to receive(:send_and_receive).and_return(mock_response)
     end
 
     it "logs the solr query at debug, never at info" do
-      subject.search(params: { q: 'test' })
+      repository.search(params: { q: 'test' })
 
       expect(io.string).to include("test")
       expect(io.string).not_to include("INFO")
     end
 
     it "does not log the full response by default" do
-      subject.search(params: { q: 'test' })
+      repository.search(params: { q: 'test' })
 
       expect(io.string).not_to include("Solr response")
     end
@@ -293,7 +293,7 @@ RSpec.describe Blacklight::Solr::Repository, :api do
       before { stub_const('BLACKLIGHT_VERBOSE_LOGGING', true) }
 
       it "logs the full response at debug, never at info" do
-        subject.search(params: { q: 'test' })
+        repository.search(params: { q: 'test' })
 
         expect(io.string).to include("Solr response")
         expect(io.string).not_to include("INFO")
