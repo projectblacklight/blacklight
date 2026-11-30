@@ -79,6 +79,15 @@ Metrics/ParameterLists:
 Metrics/PerceivedComplexity:
   Max: 14
 
+Lint/MissingSuper:
+  Enabled: false
+
+Style/ClassAndModuleChildren:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
 Naming/HeredocDelimiterNaming:
   Enabled: false
 

@@ -12,11 +12,6 @@ Lint/EmptyBlock:
   Exclude:
     - "lib/blacklight/solr/search_builder_behavior.rb"
 
-# Offense count: 53
-# Configuration parameters: AllowedParentClasses.
-Lint/MissingSuper:
-  Enabled: false
-
 # Offense count: 3
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: EnforcedStyleForLeadingUnderscores.
@@ -40,20 +35,6 @@ Rails/HelperInstanceVariable:
 Security/Eval:
   Exclude:
     - "spec/models/blacklight/solr/response_spec.rb"
-
-# Offense count: 47
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle, EnforcedStyleForClasses, EnforcedStyleForModules.
-# SupportedStyles: nested, compact
-# SupportedStylesForClasses: ~, nested, compact
-# SupportedStylesForModules: ~, nested, compact
-Style/ClassAndModuleChildren:
-  Enabled: false
-
-# Offense count: 142
-# Configuration parameters: AllowedConstants.
-Style/Documentation:
-  Enabled: false
 
 # Offense count: 14
 Style/OpenStructUse:
