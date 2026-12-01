@@ -228,20 +228,24 @@ module Blacklight::Solr::Response::Facets
     return {} unless blacklight_config
 
     blacklight_config.facet_fields.select { |_k, v| v.query }.each_with_object({}) do |(field_name, facet_field), hash|
-      salient_facet_queries = facet_field.query.map { |_k, x| x[:fq] }
-      items = facet_queries.slice(*salient_facet_queries).reject { |_value, hits| hits.zero? }.map do |value, hits|
-        salient_fields = facet_field.query.select { |_key, val| val[:fq] == value }
-        key = ((salient_fields.keys if salient_fields.respond_to? :keys) || salient_fields.first).first
-        Blacklight::Solr::Response::Facets::FacetItem.new(value: key, hits: hits, label: facet_field.query[key][:label])
-      end
+      items = facet_query_items(facet_field) + facet_query_aggregations_from_json(facet_field)
 
-      items += facet_query_aggregations_from_json(facet_field)
-
-      items = items.sort_by(&:hits).reverse if facet_field.sort && facet_field.sort.to_sym == :count
+      items = items.sort_by(&:hits).reverse if facet_field.sort&.to_sym == :count
 
       facet_field = Blacklight::Solr::Response::Facets::FacetField.new field_name, items, response: response
 
       hash[field_name] = facet_field
+    end
+  end
+
+  # Build facet items for the configured facet queries that have hits
+  # @param [Blacklight::Configuration::FacetField] facet_field
+  # @return [Array<Blacklight::Solr::Response::Facets::FacetItem>]
+  def facet_query_items(facet_field)
+    salient_facet_queries = facet_field.query.map { |_k, x| x[:fq] }
+    facet_queries.slice(*salient_facet_queries).reject { |_value, hits| hits.zero? }.map do |value, hits|
+      key, query_config = facet_field.query.find { |_key, val| val[:fq] == value }
+      Blacklight::Solr::Response::Facets::FacetItem.new(value: key, hits: hits, label: query_config[:label])
     end
   end
 
