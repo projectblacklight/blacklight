@@ -11,6 +11,10 @@ module Blacklight
     class InvalidRequest < StandardError
     end
 
+    # Raised when the requested page is beyond what the search backend can serve
+    class PageOutOfRange < InvalidRequest
+    end
+
     class ExpiredSessionToken < StandardError
     end
 

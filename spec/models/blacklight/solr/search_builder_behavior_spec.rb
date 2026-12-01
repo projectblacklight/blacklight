@@ -150,6 +150,34 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
     end
 
+    describe "with a page beyond what Solr can serve" do
+      let(:user_params) { { page: 629_880_984 } }
+
+      it "raises PageOutOfRange" do
+        expect { subject.to_hash }.to raise_error Blacklight::Exceptions::PageOutOfRange, /exceeds 2147483647/
+      end
+    end
+
+    describe "with max_page configured" do
+      before { blacklight_config.max_page = 50 }
+
+      context "when the page is within the limit" do
+        let(:user_params) { { page: 50 } }
+
+        it "sets start" do
+          expect(subject[:start]).to eq 490
+        end
+      end
+
+      context "when the page exceeds the limit" do
+        let(:user_params) { { page: 51 } }
+
+        it "raises PageOutOfRange" do
+          expect { subject.to_hash }.to raise_error Blacklight::Exceptions::PageOutOfRange, /max_page/
+        end
+      end
+    end
+
     describe "facet parameters" do
       let(:blacklight_config) do
         Blacklight::Configuration.new.tap do |config|
