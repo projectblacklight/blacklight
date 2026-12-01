@@ -265,6 +265,13 @@ module Blacklight
       # Maximum number of results to show per page
       # @return [Integer]
       property :max_per_page, default: 100
+      # @!attribute max_page
+      # Maximum page number a user may request. Requests beyond it raise
+      # Blacklight::Exceptions::PageOutOfRange (rendered as 400 Bad Request).
+      # When nil, the only limit is what the search backend can serve
+      # (for Solr, start + rows must fit in a 32-bit signed integer).
+      # @return [Integer, nil]
+      property :max_page, default: nil
       # @!attribute per_page
       # Options for the user for number of results to show per page
       # @return [Array<Integer>]
