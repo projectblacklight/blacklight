@@ -35,6 +35,7 @@ module Blacklight
     end
 
     # Content for the document actions area
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def actions
       return [] unless @actions
 
@@ -47,6 +48,7 @@ module Blacklight
         ([@document_component&.actions] if @document_component&.actions.present?) ||
         [helpers.render_index_doc_actions(presenter.document, wrapping_class: 'index-document-functions col-sm-3 col-lg-2 mb-4 mb-sm-0')]
     end
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     def counter
       return unless @counter

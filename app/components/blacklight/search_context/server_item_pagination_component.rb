@@ -25,6 +25,7 @@ module Blacklight
                                                            count: total).html_safe
       end
 
+      # rubocop:disable Metrics/AbcSize
       def link_to_previous_document(previous_document = nil, classes: 'previous', **link_opts)
         previous_document ||= @search_context[:prev]
         link_opts = session_tracking_params(previous_document, count - 1, per_page: per_page, search_id: search_id).merge(class: classes, rel: 'prev').merge(link_opts)
@@ -32,7 +33,9 @@ module Blacklight
           tag.span raw(t('views.pagination.previous')), class: 'previous'
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
+      # rubocop:disable Metrics/AbcSize
       def link_to_next_document(next_document = nil, classes: 'next', **link_opts)
         next_document ||= @search_context[:next]
         link_opts = session_tracking_params(next_document, count + 1, per_page: per_page, search_id: search_id).merge(class: classes, rel: 'next').merge(link_opts)
@@ -40,6 +43,7 @@ module Blacklight
           tag.span raw(t('views.pagination.next')), class: 'next'
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       private
 

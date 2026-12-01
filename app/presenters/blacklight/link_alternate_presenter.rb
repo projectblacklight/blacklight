@@ -16,6 +16,7 @@ module Blacklight
 
     # Renders links to alternate representations
     # provided by export formats. Returns empty string if no links available.
+    # rubocop:disable Metrics/AbcSize
     def render
       seen = Set.new
 
@@ -27,6 +28,7 @@ module Blacklight
         tag(:link, rel: "alternate", title: format, type: spec[:content_type], href: href(format))
       end.compact, "\n")
     end
+    # rubocop:enable Metrics/AbcSize
 
     def href(format)
       view_context.polymorphic_url(view_context.search_state.url_for_document(document), format: format)

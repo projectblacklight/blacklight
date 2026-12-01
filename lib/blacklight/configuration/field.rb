@@ -15,6 +15,7 @@ module Blacklight
     #   @return [Proc, Symbol] a proc or the symbol name of a helper to test whether the field should not be rendered.
     #     The helper or proc will receive this field configuration object as the first parameter. See Blacklight::Configuration::Context.
 
+    # rubocop:disable Metrics/AbcSize
     def normalize! _blacklight_config = nil
       self.field ||= key
       self.key ||= field
@@ -28,6 +29,7 @@ module Blacklight
 
       self
     end
+    # rubocop:enable Metrics/AbcSize
 
     def validate!
       raise ArgumentError, "Must supply a field name" if field.nil?

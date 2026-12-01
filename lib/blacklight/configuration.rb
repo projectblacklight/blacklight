@@ -494,6 +494,7 @@ module Blacklight
     # by the advanced search form. If more specific config is needed, e.g., to
     # set the facet limit for one field to a value other than -1, it can be
     # expressed in the configuration in advanced_search.form_solr_parameters
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def copy_facet_field_config_to_advanced!
       advanced_search.form_solr_parameters ||= {}
       advanced_search.form_solr_parameters['facet.sort'] ||= 'count'
@@ -513,6 +514,7 @@ module Blacklight
           advanced_search.form_solr_parameters["f.#{field.field}.facet.limit"]
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     # Add any configured facet fields to the default solr parameters hash
     # @overload add_facet_fields_to_solr_request!
@@ -693,6 +695,7 @@ module Blacklight
       end
     end
 
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def action_config(action_name, view_type_specific_config, default: :index)
       action_config = action_mapping[action_name]
       action_config ||= action_mapping[:default]
@@ -719,5 +722,6 @@ module Blacklight
 
       view_config
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   end
 end

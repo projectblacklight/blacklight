@@ -4,6 +4,7 @@ RSpec.describe CatalogHelper do
   include ERB::Util
   include described_class
 
+  # rubocop:disable Metrics/AbcSize
   def mock_response args
     current_page = args[:current_page] || 1
     per_page = args[:rows] || args[:per_page] || 10
@@ -17,6 +18,7 @@ RSpec.describe CatalogHelper do
     allow(mock_response).to receive(:docs).and_return(mock_docs.slice(start, per_page))
     mock_response
   end
+  # rubocop:enable Metrics/AbcSize
 
   describe "page_entries_info" do
     it "with no results" do

@@ -12,41 +12,6 @@ Lint/EmptyBlock:
   Exclude:
     - "lib/blacklight/solr/search_builder_behavior.rb"
 
-# Offense count: 53
-# Configuration parameters: AllowedParentClasses.
-Lint/MissingSuper:
-  Enabled: false
-
-# Offense count: 80
-# Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes.
-Metrics/AbcSize:
-  Max: 43
-
-# Offense count: 37
-# Configuration parameters: AllowedMethods, AllowedPatterns.
-Metrics/CyclomaticComplexity:
-  Max: 13
-
-# Offense count: 83
-# Configuration parameters: CountComments, CountAsOne, AllowedMethods, AllowedPatterns.
-Metrics/MethodLength:
-  Max: 27
-
-# Offense count: 3
-# Configuration parameters: CountComments, CountAsOne.
-Metrics/ModuleLength:
-  Max: 115
-
-# Offense count: 7
-# Configuration parameters: CountKeywordArgs, MaxOptionalParameters.
-Metrics/ParameterLists:
-  Max: 6
-
-# Offense count: 31
-# Configuration parameters: AllowedMethods, AllowedPatterns.
-Metrics/PerceivedComplexity:
-  Max: 14
-
 # Offense count: 3
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: EnforcedStyleForLeadingUnderscores.
@@ -56,32 +21,6 @@ Naming/MemoizedInstanceVariableName:
     - "app/helpers/blacklight/render_partials_helper_behavior.rb"
     - "app/models/concerns/blacklight/document/semantic_fields.rb"
     - "lib/blacklight/solr/response.rb"
-
-# Offense count: 144
-# Configuration parameters: CountAsOne.
-RSpec/ExampleLength:
-  Max: 33
-
-
-# Offense count: 408
-RSpec/MultipleExpectations:
-  Max: 16
-
-# Offense count: 303
-# Configuration parameters: AllowSubject.
-RSpec/MultipleMemoizedHelpers:
-  Max: 14
-
-# Offense count: 432
-# Configuration parameters: EnforcedStyle, IgnoreSharedExamples.
-# SupportedStyles: always, named_only
-RSpec/NamedSubject:
-  Enabled: false
-
-# Offense count: 84
-# Configuration parameters: AllowedGroups.
-RSpec/NestedGroups:
-  Max: 5
 
 # Offense count: 17
 Rails/HelperInstanceVariable:
@@ -96,20 +35,6 @@ Rails/HelperInstanceVariable:
 Security/Eval:
   Exclude:
     - "spec/models/blacklight/solr/response_spec.rb"
-
-# Offense count: 47
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: EnforcedStyle, EnforcedStyleForClasses, EnforcedStyleForModules.
-# SupportedStyles: nested, compact
-# SupportedStylesForClasses: ~, nested, compact
-# SupportedStylesForModules: ~, nested, compact
-Style/ClassAndModuleChildren:
-  Enabled: false
-
-# Offense count: 142
-# Configuration parameters: AllowedConstants.
-Style/Documentation:
-  Enabled: false
 
 # Offense count: 14
 Style/OpenStructUse:

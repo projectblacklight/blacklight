@@ -54,6 +54,7 @@ module Blacklight::Solr
     # Take the user-entered query, and put it in the solr params,
     # including config's "search field" params for current search field.
     # also include setting spellcheck.q.
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def add_query_to_solr(solr_parameters)
       ##
       # Create Solr 'q' including the user-entered q, prefixed by any
@@ -70,6 +71,7 @@ module Blacklight::Solr
         solr_parameters.append_query search_state.query_param
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     def add_additional_filters(solr_parameters, additional_filters = nil)
       q = additional_filters || @additional_filters
@@ -101,6 +103,7 @@ module Blacklight::Solr
     end
 
     # Transform "clause" parameters into the Solr JSON Query DSL
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def add_adv_search_clauses(solr_parameters)
       return if search_state.clause_params.blank?
 
@@ -125,8 +128,10 @@ module Blacklight::Solr
         solr_parameters.append_boolean_query(op, query)
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     # @return [Array] the first element is the query operator and the second is the value to add
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def adv_search_clause(clause, default_op)
       op = clause[:op]&.to_sym || default_op
       field = (blacklight_config.search_fields || {})[clause[:field]] if clause[:field]
@@ -135,6 +140,7 @@ module Blacklight::Solr
 
       [op, field.clause_params.transform_values { |v| v.merge(query: clause[:query]) }]
     end
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     # Merge the advanced search form parameters into the solr parameters
     # @param [Hash] solr_parameters the current solr parameters
@@ -149,6 +155,7 @@ module Blacklight::Solr
     ##
     # Add any existing facet limits, stored in app-level HTTP query
     # as :f, to solr as appropriate :fq query.
+    # rubocop:disable Metrics/AbcSize
     def add_facet_fq_to_solr(solr_parameters)
       # convert a String value into an Array
       solr_parameters[:fq] = [solr_parameters[:fq]] if solr_parameters[:fq].is_a? String
@@ -169,6 +176,7 @@ module Blacklight::Solr
         solr_parameters.merge!(subqueries) if subqueries
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     def add_solr_facet_json_params(solr_parameters, field_name, facet, **additional_parameters)
       solr_parameters[:json] ||= { facet: {} }
@@ -189,6 +197,7 @@ module Blacklight::Solr
     # Add appropriate Solr facetting directives in, including
     # taking account of our facet paging/'more'.  This is not
     # about solr 'fq', this is about solr facet.* params.
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def add_facetting_to_solr(solr_parameters)
       facet_fields_to_include_in_request.each do |field_name, facet|
         solr_parameters[:facet] ||= true
@@ -216,7 +225,9 @@ module Blacklight::Solr
         solr_parameters[:"f.#{facet.field}.facet.limit"] = limit if limit
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def add_solr_fields_to_query solr_parameters
       blacklight_config.show_fields.select(&method(:should_add_field_to_request?)).each_value do |field|
         field.solr_params&.each do |k, v|
@@ -235,6 +246,7 @@ module Blacklight::Solr
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     ###
     # copy paging params from BL app over to solr, changing
@@ -256,6 +268,7 @@ module Blacklight::Solr
       solr_parameters[:group] = false if search_state.filter(grouped_key_for_results).any?
     end
 
+    # rubocop:disable Metrics/AbcSize
     def add_facet_paging_to_solr(solr_params)
       return if facet.blank?
 
@@ -290,6 +303,7 @@ module Blacklight::Solr
       solr_params[:"f.#{facet_config.field}.facet.sort"] = sort if sort
       solr_params[:"f.#{facet_config.field}.facet.prefix"] = prefix if prefix
     end
+    # rubocop:enable Metrics/AbcSize
 
     def add_facet_suggestion_parameters(solr_params)
       return if facet.blank? || facet_suggestion_query.blank?

@@ -29,6 +29,7 @@ module Blacklight
     #                         SearchBuilder to be used. Block should return SearchBuilder to be used.
     #                         This is used in blacklight_range_limit
     # @return [Blacklight::Solr::Response] the solr response object
+    # rubocop:disable Metrics/AbcSize
     def search_results
       builder = search_builder.with(search_state)
       builder.page = search_state.page
@@ -45,6 +46,7 @@ module Blacklight
         response
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     # retrieve a document, given the doc id
     # @param [Array{#to_s},#to_s] id
@@ -73,6 +75,7 @@ module Blacklight
 
     # Get the previous and next document from a search result
     # @return [Blacklight::Solr::Response, Array<Blacklight::SolrDocument>] the solr response and a list of the first and last document
+    # rubocop:disable Metrics/AbcSize
     def previous_and_next_documents_for_search(index, request_params, params: nil, **extra_controller_params)
       unless params
         new_state = request_params.is_a?(Blacklight::SearchState) ? request_params : Blacklight::SearchState.new(request_params, blacklight_config)
@@ -98,6 +101,7 @@ module Blacklight
       next_doc = document_list.last if (index + 1) < response.total
       [response, [prev_doc, next_doc]]
     end
+    # rubocop:enable Metrics/AbcSize
 
     # a solr query method
     # does a standard search but returns a simplified object.
@@ -106,6 +110,7 @@ module Blacklight
     # all of the field values for each of the documents...
     # where the field is the "field" argument passed in.
     # @deprecated
+    # rubocop:disable Metrics/AbcSize
     def opensearch_response(field = nil, extra_controller_params = {})
       field ||= blacklight_config.view_config(:opensearch).title_field
 
@@ -114,6 +119,7 @@ module Blacklight
 
       [search_state.query_param, response.documents.flat_map { |doc| doc[field] }.uniq]
     end
+    # rubocop:enable Metrics/AbcSize
     Blacklight.deprecation.deprecate_methods Blacklight::SearchService, opensearch_response: "The opensearch_response method is deprecated without replacement."
 
     private
@@ -149,6 +155,7 @@ module Blacklight
     # Retrieve a set of documents by id
     # @param [Array] ids
     # @param [HashWithIndifferentAccess] extra_controller_params
+    # rubocop:disable Metrics/AbcSize
     def fetch_many(ids, extra_controller_params)
       extra_controller_params ||= {}
 
@@ -180,6 +187,7 @@ module Blacklight
 
       solr_response.documents
     end
+    # rubocop:enable Metrics/AbcSize
 
     def fetch_one(id, extra_controller_params)
       solr_response = repository.find id, extra_controller_params

@@ -50,6 +50,7 @@ module Blacklight
       #     helpers regardless, because that's where applications might have overridden the
       #     default Rails routing behavior)
       # - calling out to an implicit helper method with a conventional name (unlikely)
+      # rubocop:disable Metrics/AbcSize
       def url
         url_opts = @url_opts.merge(({ id: @document } if @document) || {})
         if @action.path
@@ -60,6 +61,7 @@ module Blacklight
           helpers.public_send("#{@action.key}_#{helpers.controller_name}_path", url_opts)
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       delegate :key, to: :@action
     end
