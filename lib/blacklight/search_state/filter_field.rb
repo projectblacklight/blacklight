@@ -32,29 +32,12 @@ module Blacklight
       # @return [Blacklight::SearchState] new state
       # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def add(item)
-        new_state = search_state.reset_search
-
-        if item.try(:missing)
-          # if this is a 'missing' facet value, the :fq is only for backwards compatibility
-        elsif item.respond_to?(:fq)
-          Array(item.fq).each do |f, v|
-            new_state = new_state.filter(f).add(v)
-          end
-        end
+        new_state = add_fq_filters(search_state.reset_search, item)
 
         return new_state.filter(item.field).add(item) if item.respond_to?(:field) && item.field != key
 
-        url_key = key
+        param, url_key, value = url_parameter_location(item)
         params = new_state.params
-        param = filters_key
-        value = as_url_parameter(item)
-
-        if value == Blacklight::SearchState::FilterField::MISSING
-          url_key = "-#{key}"
-          value = Blacklight::Engine.config.blacklight.facet_missing_param
-        end
-
-        param = inclusive_filters_key if value.is_a?(Array)
 
         # value could be a string
         params[param] = (params[param] || {}).dup
@@ -80,18 +63,8 @@ module Blacklight
 
         return new_state.filter(item.field).remove(item) if item.respond_to?(:field) && item.field != key
 
-        url_key = config.key
+        param, url_key, value = url_parameter_location(item)
         params = new_state.params
-
-        param = filters_key
-        value = as_url_parameter(item)
-
-        if value == Blacklight::SearchState::FilterField::MISSING
-          url_key = "-#{key}"
-          value = Blacklight::Engine.config.blacklight.facet_missing_param
-        end
-
-        param = inclusive_filters_key if value.is_a?(Array)
 
         # need to dup the facet values too,
         # if the values aren't dup'd, then the values
@@ -167,6 +140,32 @@ module Blacklight
       # rubocop:enable Metrics/AbcSize
 
       private
+
+      # Apply any additional filters the item carries in its fq
+      # @param [Blacklight::SearchState] state
+      # @param [String,#value] item a filter item
+      # @return [Blacklight::SearchState] new state
+      def add_fq_filters(state, item)
+        # if this is a 'missing' facet value, the :fq is only for backwards compatibility
+        return state if item.try(:missing) || !item.respond_to?(:fq)
+
+        Array(item.fq).reduce(state) { |new_state, (f, v)| new_state.filter(f).add(v) }
+      end
+
+      # Determine where in the url parameters the given item is stored
+      # @param [String,#value] item a filter item
+      # @return [Array] the top-level parameter key, the nested key, and the value
+      def url_parameter_location(item)
+        value = as_url_parameter(item)
+
+        if value == Blacklight::SearchState::FilterField::MISSING
+          [filters_key, "-#{key}", Blacklight::Engine.config.blacklight.facet_missing_param]
+        elsif value.is_a?(Array)
+          [inclusive_filters_key, key, value]
+        else
+          [filters_key, key, value]
+        end
+      end
 
       def as_url_parameter(item)
         if item.respond_to?(:missing) && item.missing
