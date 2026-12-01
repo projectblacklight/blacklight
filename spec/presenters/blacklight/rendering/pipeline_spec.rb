@@ -27,7 +27,7 @@ RSpec.describe Blacklight::Rendering::Pipeline do
     it 'sets the operations on the instance as equal to the class variable' do
       allow(described_class).to receive(:new)
         .and_return(instance_double(described_class, render: true))
-      subject
+      rendered
       expect(described_class).to have_received(:new)
         .with(values, field_config, document, context, described_class.operations, options)
     end
@@ -166,13 +166,13 @@ RSpec.describe Blacklight::Rendering::Pipeline do
   end
 
   describe '.operations' do
-    subject { described_class.operations }
+    subject(:default_operations) { described_class.operations }
 
     it {
-      expect(subject).to eq [Blacklight::Rendering::HelperMethod,
-                             Blacklight::Rendering::LinkToFacet,
-                             Blacklight::Rendering::Microdata,
-                             Blacklight::Rendering::Join]
+      expect(default_operations).to eq [Blacklight::Rendering::HelperMethod,
+                                        Blacklight::Rendering::LinkToFacet,
+                                        Blacklight::Rendering::Microdata,
+                                        Blacklight::Rendering::Join]
     }
   end
 

@@ -4,11 +4,11 @@ RSpec.describe Blacklight::Solr::FacetPaginator, :api do
   let(:f1) { Blacklight::Solr::Response::Facets::FacetItem.new(hits: '792', value: 'Book') }
 
   describe "#as_json" do
-    subject { described_class.new([f1], offset: 0, limit: nil).as_json }
+    subject(:json) { described_class.new([f1], offset: 0, limit: nil).as_json }
 
     it "is well structured" do
-      expect(subject).to eq("items" => [{ "hits" => "792", "value" => "Book" }], "limit" => nil,
-                            "offset" => 0, "sort" => "index")
+      expect(json).to eq("items" => [{ "hits" => "792", "value" => "Book" }], "limit" => nil,
+                         "offset" => 0, "sort" => "index")
     end
   end
 

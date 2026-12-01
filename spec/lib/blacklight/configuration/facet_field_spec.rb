@@ -1,40 +1,42 @@
 # frozen_string_literal: true
 
 RSpec.describe Blacklight::Configuration::FacetField do
+  subject(:facet_field) { described_class.new }
+
   describe '#normalize!' do
     context 'with existing properties' do
       let(:expected_presenter) { double }
       let(:expected_component) { double }
 
       before do
-        subject.presenter = expected_presenter
-        subject.component = expected_component
+        facet_field.presenter = expected_presenter
+        facet_field.component = expected_component
       end
 
       it 'preserves existing properties' do
-        subject.normalize!
+        facet_field.normalize!
 
-        expect(subject.presenter).to eq expected_presenter
-        expect(subject.component).to eq expected_component
+        expect(facet_field.presenter).to eq expected_presenter
+        expect(facet_field.component).to eq expected_component
       end
     end
 
     it 'adds a default presenter and component' do
-      subject.normalize!
+      facet_field.normalize!
 
-      expect(subject.presenter).to eq Blacklight::FacetFieldPresenter
-      expect(subject.component).to eq Blacklight::Facets::ListComponent
+      expect(facet_field.presenter).to eq Blacklight::FacetFieldPresenter
+      expect(facet_field.component).to eq Blacklight::Facets::ListComponent
     end
 
     context 'when component is set to true' do
       before do
-        subject.component = true
+        facet_field.component = true
       end
 
       it 'casts to the default component' do
-        subject.normalize!
+        facet_field.normalize!
 
-        expect(subject.component).to eq Blacklight::Facets::ListComponent
+        expect(facet_field.component).to eq Blacklight::Facets::ListComponent
       end
     end
   end

@@ -72,7 +72,7 @@ RSpec.describe Blacklight::FieldPresenter, :api, type: :presenter do
       it { is_expected.to eq(%w[<a b]) }
 
       it 'does not mark values as html_safe' do
-        expect(subject.all?(&:html_safe?)).not_to be true
+        expect(result.all?(&:html_safe?)).not_to be true
       end
     end
 
@@ -143,7 +143,7 @@ RSpec.describe Blacklight::FieldPresenter, :api, type: :presenter do
       let(:field_name) { 'qwer' }
 
       it "checks the document field value" do
-        expect(subject).to eq ['document qwer value']
+        expect(result).to eq ['document qwer value']
       end
     end
 
@@ -163,7 +163,7 @@ RSpec.describe Blacklight::FieldPresenter, :api, type: :presenter do
       it 'calls the accessor with the field_name as the argument' do
         allow(document).to receive(:solr_doc_accessor).and_return("123")
 
-        expect(subject).to eq ['123']
+        expect(result).to eq ['123']
         expect(document).to have_received(:solr_doc_accessor).with('explicit_accessor')
       end
     end
@@ -174,7 +174,7 @@ RSpec.describe Blacklight::FieldPresenter, :api, type: :presenter do
       it 'calls the accessors on the return of the preceeding' do
         allow(document).to receive(:solr_doc_accessor).and_return(double(some_method: "123"))
 
-        expect(subject).to eq ['123']
+        expect(result).to eq ['123']
       end
     end
 
@@ -182,7 +182,7 @@ RSpec.describe Blacklight::FieldPresenter, :api, type: :presenter do
       let(:field_name) { 'explicit_values_with_context' }
 
       it 'calls the accessors on the return of the preceeding' do
-        expect(subject).to eq ['1']
+        expect(result).to eq ['1']
       end
     end
 

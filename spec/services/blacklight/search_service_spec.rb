@@ -28,10 +28,10 @@ RSpec.describe Blacklight::SearchService, :api do
   end
 
   describe '#search_builder_class' do
-    subject { service.send(:search_builder_class) }
+    subject(:search_builder_class) { service.send(:search_builder_class) }
 
     it 'defaults to the value in the config' do
-      expect(subject).to eq SearchBuilder
+      expect(search_builder_class).to eq SearchBuilder
     end
 
     context 'when the search_builder_class is passed in' do
@@ -39,7 +39,7 @@ RSpec.describe Blacklight::SearchService, :api do
       let(:context) { { search_builder_class: klass } }
 
       it 'uses the passed value' do
-        expect(subject).to eq klass
+        expect(search_builder_class).to eq klass
       end
     end
   end
@@ -438,7 +438,7 @@ RSpec.describe Blacklight::SearchService, :api do
 
   describe '#context' do
     it 'has a context attribute' do
-      expect(subject.context).to eq context
+      expect(service.context).to eq context
     end
   end
 end

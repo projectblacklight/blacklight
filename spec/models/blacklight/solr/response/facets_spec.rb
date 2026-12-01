@@ -67,7 +67,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
   end
 
   describe "#aggregations" do
-    subject { Blacklight::Solr::Response.new({ responseHeader: {}, facet_counts: { facet_fields: [facet_field] } }, search_builder) }
+    subject(:solr_response) { Blacklight::Solr::Response.new({ responseHeader: {}, facet_counts: { facet_fields: [facet_field] } }, search_builder) }
 
     let(:facet_field) { ['my_field', []] }
 
@@ -78,7 +78,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a field-specific limit value" do
-          expect(subject.aggregations['my_field'].limit).to eq 10
+          expect(solr_response.aggregations['my_field'].limit).to eq 10
         end
       end
 
@@ -88,12 +88,12 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a global limit value" do
-          expect(subject.aggregations['my_field'].limit).to eq 15
+          expect(solr_response.aggregations['my_field'].limit).to eq 15
         end
       end
 
       it "is the solr default limit if no value is found" do
-        expect(subject.aggregations['my_field'].limit).to eq 100
+        expect(solr_response.aggregations['my_field'].limit).to eq 100
       end
     end
 
@@ -104,7 +104,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a field-specific offset value" do
-          expect(subject.aggregations['my_field'].offset).to eq 10
+          expect(solr_response.aggregations['my_field'].offset).to eq 10
         end
       end
 
@@ -114,12 +114,12 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a global offset value" do
-          expect(subject.aggregations['my_field'].offset).to eq 15
+          expect(solr_response.aggregations['my_field'].offset).to eq 15
         end
       end
 
       it "is nil if no value is found" do
-        expect(subject.aggregations['my_field'].offset).to eq 0
+        expect(solr_response.aggregations['my_field'].offset).to eq 0
       end
     end
 
@@ -130,7 +130,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a field-specific sort value" do
-          expect(subject.aggregations['my_field'].sort).to eq 'alpha'
+          expect(solr_response.aggregations['my_field'].sort).to eq 'alpha'
         end
       end
 
@@ -140,13 +140,13 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a global sort value" do
-          expect(subject.aggregations['my_field'].sort).to eq 'alpha'
+          expect(solr_response.aggregations['my_field'].sort).to eq 'alpha'
         end
       end
 
       it "defaults to count if no value is found and the default limit is used" do
-        expect(subject.aggregations['my_field'].sort).to eq 'count'
-        expect(subject.aggregations['my_field'].count?).to be true
+        expect(solr_response.aggregations['my_field'].sort).to eq 'count'
+        expect(solr_response.aggregations['my_field'].count?).to be true
       end
 
       context 'when no value is found and the limit is unlimited' do
@@ -155,8 +155,8 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "defaults to index" do
-          expect(subject.aggregations['my_field'].sort).to eq 'index'
-          expect(subject.aggregations['my_field'].index?).to be true
+          expect(solr_response.aggregations['my_field'].sort).to eq 'index'
+          expect(solr_response.aggregations['my_field'].index?).to be true
         end
       end
     end
@@ -168,7 +168,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a field-specific prefix value" do
-          expect(subject.aggregations['my_field'].prefix).to eq 'a'
+          expect(solr_response.aggregations['my_field'].prefix).to eq 'a'
         end
       end
 
@@ -178,18 +178,18 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
         end
 
         it "extracts a global prefix value" do
-          expect(subject.aggregations['my_field'].prefix).to eq 'abc'
+          expect(solr_response.aggregations['my_field'].prefix).to eq 'abc'
         end
       end
 
       it "defaults to no prefix value" do
-        expect(subject.aggregations['my_field'].prefix).to be_nil
+        expect(solr_response.aggregations['my_field'].prefix).to be_nil
       end
     end
 
     describe '#response' do
       it 'provides access to the full solr response' do
-        expect(subject.aggregations['my_field'].response).to eq subject
+        expect(solr_response.aggregations['my_field'].response).to eq solr_response
       end
     end
   end
@@ -232,7 +232,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
   end
 
   describe "facet.missing" do
-    subject { Blacklight::Solr::Response.new(response, search_builder) }
+    subject(:solr_response) { Blacklight::Solr::Response.new(response, search_builder) }
 
     let(:response) do
       {
@@ -245,21 +245,21 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
     end
 
     it "marks the facet.missing field with a human-readable label and fq" do
-      missing = subject.aggregations["some_field"].items.find(&:missing)
+      missing = solr_response.aggregations["some_field"].items.find(&:missing)
 
       expect(missing.label).to eq "[Missing]"
       expect(missing.fq).to eq "-some_field:[* TO *]"
     end
 
     it 'extracts the missing field data to a separate facet field attribute' do
-      missing = subject.aggregations["some_field"].missing
+      missing = solr_response.aggregations["some_field"].missing
 
       expect(missing).to have_attributes(label: '[Missing]', hits: 2)
     end
   end
 
   describe "query facets" do
-    subject { Blacklight::Solr::Response.new(response, search_builder, blacklight_config: blacklight_config) }
+    subject(:solr_response) { Blacklight::Solr::Response.new(response, search_builder, blacklight_config: blacklight_config) }
 
     let(:facet_config) do
       double(
@@ -291,7 +291,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
     end
 
     it "converts the query facets into a double RSolr FacetField" do
-      field = subject.aggregations['my_query_facet_field']
+      field = solr_response.aggregations['my_query_facet_field']
 
       expect(field).to be_a Blacklight::Solr::Response::Facets::FacetField
 
@@ -308,7 +308,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
 
     describe 'default/index sorting' do
       it 'returns the results in the order they are requested by default' do
-        field = subject.aggregations['my_query_facet_field']
+        field = solr_response.aggregations['my_query_facet_field']
         expect(field.items.map(&:value)).to eq %w[a_simple_query another_query query_with_many_results]
         expect(field.items.map(&:hits)).to eq [10, 2, 100]
       end
@@ -316,7 +316,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
       it 'returns the results in the order they are requested by when sort is explicitly set to "index"' do
         allow(facet_config).to receive(:sort).and_return(:index)
 
-        field = subject.aggregations['my_query_facet_field']
+        field = solr_response.aggregations['my_query_facet_field']
         expect(field.items.map(&:value)).to eq %w[a_simple_query another_query query_with_many_results]
         expect(field.items.map(&:hits)).to eq [10, 2, 100]
       end
@@ -326,7 +326,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
       it 'returns the results sorted by count when requested' do
         allow(facet_config).to receive(:sort).and_return(:count)
 
-        field = subject.aggregations['my_query_facet_field']
+        field = solr_response.aggregations['my_query_facet_field']
         expect(field.items.map(&:value)).to eq %w[query_with_many_results a_simple_query another_query]
         expect(field.items.map(&:hits)).to eq [100, 10, 2]
       end
@@ -334,7 +334,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
   end
 
   describe "pivot facets" do
-    subject { Blacklight::Solr::Response.new(response, search_builder, blacklight_config: blacklight_config) }
+    subject(:solr_response) { Blacklight::Solr::Response.new(response, search_builder, blacklight_config: blacklight_config) }
 
     let(:facet_config) do
       double(key: 'my_pivot_facet_field', query: nil, pivot: %w[field_a field_b])
@@ -360,7 +360,7 @@ RSpec.describe Blacklight::Solr::Response::Facets, :api do
     end
 
     it "converts the pivot facet into a double RSolr FacetField" do
-      field = subject.aggregations['my_pivot_facet_field']
+      field = solr_response.aggregations['my_pivot_facet_field']
 
       expect(field).to be_a Blacklight::Solr::Response::Facets::FacetField
 
