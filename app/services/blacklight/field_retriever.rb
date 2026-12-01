@@ -46,6 +46,7 @@ module Blacklight
       end
     end
 
+    # rubocop:disable Metrics/AbcSize
     def retieve_using_accessor
       # implicit method call
       if field_config.accessor == true
@@ -60,6 +61,7 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     def retrieve_highlight
       # retrieve the document value from the highlighting response

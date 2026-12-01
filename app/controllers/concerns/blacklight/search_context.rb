@@ -28,6 +28,7 @@ module Blacklight::SearchContext
 
   # GET previous and next document json for the document specified by
   # the counter param in current search
+  # rubocop:disable Metrics/AbcSize
   def page_links
     counter_param = params.delete(:counter)
     @page_link_data = {}
@@ -47,6 +48,7 @@ module Blacklight::SearchContext
     end
     render json: @page_link_data
   end
+  # rubocop:enable Metrics/AbcSize
 
   private
 
@@ -63,6 +65,7 @@ module Blacklight::SearchContext
     search_session['id'] = current_search_session.id if current_search_session
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def find_search_session
     if agent_is_crawler?
       nil
@@ -84,6 +87,7 @@ module Blacklight::SearchContext
       end
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   ##
   # If the current action should start a new search session, this should be
@@ -103,6 +107,7 @@ module Blacklight::SearchContext
     crawler_proc.call(request)
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
   def find_or_initialize_search_session_from_params params
     return unless blacklight_config.track_search_session.storage == 'server'
 
@@ -116,8 +121,10 @@ module Blacklight::SearchContext
       add_to_search_history(s)
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 
   # Add a search to the in-session search history list
+  # rubocop:disable Metrics/AbcSize
   def add_to_search_history search
     session[:history] ||= []
 
@@ -125,6 +132,7 @@ module Blacklight::SearchContext
 
     session[:history] = session[:history].slice(0, blacklight_config.search_history_window) if session[:history].length > blacklight_config.search_history_window
   end
+  # rubocop:enable Metrics/AbcSize
 
   # A list of query parameters that should not be persisted for a search
   def nonpersisted_search_session_params
@@ -133,6 +141,7 @@ module Blacklight::SearchContext
 
   # calls setup_previous_document then setup_next_document.
   # used in the show action for single view pagination.
+  # rubocop:disable Metrics/AbcSize
   def setup_next_and_previous_documents
     return { counter: params[:counter] } if setup_next_and_previous_on_client?
     return nil unless setup_next_and_previous_on_server?
@@ -146,6 +155,7 @@ module Blacklight::SearchContext
     logger&.warn "Unable to setup next and previous documents: #{e}"
     nil
   end
+  # rubocop:enable Metrics/AbcSize
 
   def setup_next_and_previous_on_server?
     search_session['counter'] && current_search_session && blacklight_config.track_search_session.storage == 'server'

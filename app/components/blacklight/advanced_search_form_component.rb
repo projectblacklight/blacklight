@@ -42,6 +42,7 @@ module Blacklight
 
     private
 
+    # rubocop:disable Metrics/AbcSize
     def initialize_search_field_controls
       search_fields.values.each.with_index do |field, i|
         with_search_field_control do
@@ -57,6 +58,7 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     def initialize_search_filter_controls
       fields = blacklight_config.facet_fields.select { |_k, v| v.include_in_advanced_search || v.include_in_advanced_search.nil? }

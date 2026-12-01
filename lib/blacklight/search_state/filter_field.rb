@@ -30,6 +30,7 @@ module Blacklight
 
       # @param [String,#value] item a filter item to add to the url
       # @return [Blacklight::SearchState] new state
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def add(item)
         new_state = search_state.reset_search
 
@@ -69,9 +70,11 @@ module Blacklight
 
         new_state.reset(params)
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
       # @param [String,#value] item a filter to remove from the url
       # @return [Blacklight::SearchState] new state
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def remove(item)
         new_state = search_state.reset_search
 
@@ -104,8 +107,10 @@ module Blacklight
 
         new_state.reset(params)
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
       # @return [Array] an array of applied filters
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def values(except: [])
         params = search_state.params
         return [] if params.blank?
@@ -117,6 +122,7 @@ module Blacklight
 
         f + (f_inclusive || []) + (f_missing || [])
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       delegate :any?, to: :values
 
       # Appease rubocop rules by implementing #each_value
@@ -126,6 +132,7 @@ module Blacklight
 
       # @param [String,#value] item a filter to remove from the url
       # @return [Boolean] whether the provided filter is currently applied/selected
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
       def include?(item)
         return search_state.filter(item.field).selected?(item) if item.respond_to?(:field) && item.field != key
 
@@ -141,7 +148,9 @@ module Blacklight
           (params.dig(filters_key, key) || []).include?(value)
         end
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 
+      # rubocop:disable Metrics/AbcSize
       def permitted_params
         if config.pivot
           {
@@ -155,6 +164,7 @@ module Blacklight
           }
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       private
 

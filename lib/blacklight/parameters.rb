@@ -17,6 +17,7 @@ module Blacklight
     # @param [Array<Symbol, Hash>] a
     # @param [Array<Symbol, Hash>] b
     # @return [Array<Symbol, Hash>]
+    # rubocop:disable Metrics/AbcSize
     def self.deep_merge_permitted_params(a, b)
       a = [a] if a.is_a? Hash
       b = [b] if b.is_a? Hash
@@ -28,7 +29,9 @@ module Blacklight
 
       (scalar_params_from_a + scalar_params_from_b + [_deep_merge_permitted_param_hashes(complex_params_from_a, complex_params_from_b)]).compact_blank.uniq
     end
+    # rubocop:enable Metrics/AbcSize
 
+    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     private_class_method def self._deep_merge_permitted_param_hashes(h1, h2)
       h1.merge(h2) do |_key, old_value, new_value|
         if (old_value.is_a?(Hash) && old_value.empty?) || (new_value.is_a?(Hash) && new_value.empty?)
@@ -42,6 +45,7 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     # rubocop:enable Naming/MethodParameterName
 
     attr_reader :params, :search_state
@@ -54,6 +58,7 @@ module Blacklight
     end
 
     # @param [Hash] params with unknown structure (not declared in the blacklight config or filters) stripped out
+    # rubocop:disable Metrics/AbcSize
     def permit_search_params
       # if the parameters were generated internally, we can (probably) trust that they're fine
       return params unless params.is_a?(ActionController::Parameters)
@@ -73,11 +78,13 @@ module Blacklight
         params.deep_dup.permit!
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     private
 
     # Facebook's crawler turns array query parameters into a hash with numeric keys. Once we know
     # the expected parameter structure, we can unmangle those parameters to match our expected values.
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def deep_unmangle_params!(params, permitted_params)
       permitted_params.grep(Hash).each do |permission|
         permission.each do |key, permitted_value|
@@ -91,5 +98,6 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   end
 end

@@ -12,6 +12,7 @@ class Blacklight::Solr::Request < ActiveSupport::HashWithIndifferentAccess # rub
     end
   end
 
+  # rubocop:disable Metrics/AbcSize
   def append_query(query)
     return if query.nil?
 
@@ -28,7 +29,9 @@ class Blacklight::Solr::Request < ActiveSupport::HashWithIndifferentAccess # rub
       self['q'] = query
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
+  # rubocop:disable Metrics/AbcSize
   def append_boolean_query(bool_operator, query)
     return if query.blank?
 
@@ -44,6 +47,7 @@ class Blacklight::Solr::Request < ActiveSupport::HashWithIndifferentAccess # rub
 
     self[:json][:query][:bool][bool_operator] << query
   end
+  # rubocop:enable Metrics/AbcSize
 
   def append_filter_query(query)
     self['fq'] ||= []

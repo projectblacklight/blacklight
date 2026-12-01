@@ -44,6 +44,7 @@ module Blacklight
     # value (if empty)
     #
     # @return [String]
+    # rubocop:disable Metrics/AbcSize
     def heading
       return field_value(view_config.title_field, join: true).first if view_config.title_field.is_a? Blacklight::Configuration::Field
 
@@ -51,6 +52,7 @@ module Blacklight
       f = fields.lazy.map { |field| field_config(field) }.detect { |field_config| field_presenter(field_config).any? }
       f ? field_value(f, except_operations: [Rendering::HelperMethod], join: true).first : ""
     end
+    # rubocop:enable Metrics/AbcSize
 
     ##
     # Get the document's "title" to display in the <title> element.
@@ -58,6 +60,7 @@ module Blacklight
     #
     # @see #document_heading
     # @return [String]
+    # rubocop:disable Metrics/AbcSize
     def html_title
       return field_value(view_config.html_title_field, join: true).first if view_config.html_title_field.is_a? Blacklight::Configuration::Field
 
@@ -69,7 +72,9 @@ module Blacklight
         heading
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def display_type(base_name = nil, default: nil)
       fields = []
       fields += Array.wrap(view_config[:"#{base_name}_display_type_field"]) if base_name && view_config.key?(:"#{base_name}_display_type_field")
@@ -85,6 +90,7 @@ module Blacklight
       display_type = fields.lazy.map { |field| field_presenter(display_fields[field] || Configuration::NullDisplayField.new(field)) }.detect(&:any?)&.values
       display_type || Array(default)
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     ##
     # Render the field label for a document

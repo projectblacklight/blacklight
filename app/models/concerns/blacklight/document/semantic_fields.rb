@@ -30,6 +30,7 @@ module Blacklight::Document
     # Extensions can over-ride this method to provide better/different lookup,
     # but extensions should call super and modify hash returned, to avoid
     # unintentionally erasing values provided by other extensions.
+    # rubocop:disable Metrics/AbcSize
     def to_semantic_values
       @semantic_value_hash ||= self.class.field_semantics.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |(key, field_names), hash|
         ##
@@ -43,5 +44,6 @@ module Blacklight::Document
 
       @semantic_value_hash ||= {}
     end
+    # rubocop:enable Metrics/AbcSize
   end
 end

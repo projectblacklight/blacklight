@@ -81,6 +81,7 @@ module Blacklight
       #
       #     add_blacklight_field :index_field, [{ :field => 'format', :label => 'Format' }, IndexField.new(:field => 'date', :label => 'Date')]
       #
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def add_blacklight_field(config_key, *args, &)
         field_config = case args.first
                        when String
@@ -112,11 +113,13 @@ module Blacklight
 
         self[config_key.pluralize][field_config.key] = field_config
       end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
       private
 
       ##
       # Using reflection into the index, add any fields in the index that match the field_config
+      # rubocop:disable Metrics/AbcSize
       def handle_matching_fields(config_key, field_config, &block)
         salient_fields = reflected_fields.select do |k, _v|
           k =~ field_config.match
@@ -134,6 +137,7 @@ module Blacklight
           end
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       def reflected_fields
         return nil if @table[:reflected_fields] == false
