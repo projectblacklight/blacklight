@@ -123,6 +123,7 @@ module Blacklight
     # @param [Hash] params_to_merge to merge into above
     # @return [ActionController::Parameters] the current search parameters after being sanitized by Blacklight::Parameters.sanitize
     # @yield [params] The merged parameters hash before being sanitized
+    # rubocop:disable Metrics/AbcSize
     def params_for_search(params_to_merge = {})
       # params hash we'll return
       my_params = to_h.merge(self.class.new(params_to_merge, blacklight_config, controller))
@@ -133,6 +134,7 @@ module Blacklight
 
       Parameters.sanitize(my_params)
     end
+    # rubocop:enable Metrics/AbcSize
 
     def page
       [params[:page].to_i, 1].max

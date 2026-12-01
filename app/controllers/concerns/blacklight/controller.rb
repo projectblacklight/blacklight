@@ -101,6 +101,7 @@ module Blacklight::Controller
 
   ##
   # When a user logs in, transfer any saved searches or bookmarks to the current_user
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def transfer_guest_to_user
     return unless respond_to?(:current_user) && current_user && guest_user
 
@@ -120,10 +121,12 @@ module Blacklight::Controller
     # let guest_user know we've moved some bookmarks from under it
     guest_user.reload if guest_user.persisted?
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   ##
   # To handle failed authorization attempts, redirect the user to the
   # login form and persist the current request uri as a parameter
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def access_denied
     # send the user home if the access was previously denied by the same
     # request to avoid sending the user back to the login page
@@ -137,6 +140,7 @@ module Blacklight::Controller
 
     redirect_to blacklight_login_url(referer: request.fullpath)
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   def determine_layout
     'blacklight'

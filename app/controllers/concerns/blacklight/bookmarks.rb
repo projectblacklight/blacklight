@@ -63,6 +63,7 @@ module Blacklight::Bookmarks
   # It can also be used for creating a single bookmark by including keys
   # bookmark[title] and bookmark[document_id], but in that case #update
   # is simpler.
+  # rubocop:disable Metrics/AbcSize
   def create
     @bookmarks = if params[:bookmarks]
                    permit_bookmarks[:bookmarks]
@@ -81,8 +82,10 @@ module Blacklight::Bookmarks
 
     create_response(success)
   end
+  # rubocop:enable Metrics/AbcSize
 
   # Override the create_response method to handle the response appropriately.
+  # rubocop:disable Metrics/AbcSize
   def create_response(success)
     if request.xhr?
       success ? render(json: { bookmarks: { count: current_or_guest_user.bookmarks.count } }) : render(json: current_or_guest_user.errors.full_messages, status: :internal_server_error)
@@ -96,9 +99,11 @@ module Blacklight::Bookmarks
       redirect_back_or_to(bookmarks_path)
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
   # Beware, :id is the Solr document_id, not the actual Bookmark id.
   # idempotent, as DELETE is supposed to be.
+  # rubocop:disable Metrics/AbcSize
   def destroy
     @bookmarks =
       if params[:bookmarks]
@@ -114,6 +119,7 @@ module Blacklight::Bookmarks
 
     destroy_response(success)
   end
+  # rubocop:enable Metrics/AbcSize
 
   # Override the destroy_response method to handle the response appropriately.
   def destroy_response(success)

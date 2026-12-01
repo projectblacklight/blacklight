@@ -24,6 +24,7 @@ module Blacklight
     end
 
     # Install Devise?
+    # rubocop:disable Metrics/AbcSize
     def generate_devise_assets
       return unless options[:devise]
 
@@ -44,6 +45,7 @@ module Blacklight
       # Work around for https://github.com/heartcombo/devise/issues/5720
       gsub_file("config/initializers/devise.rb", "# config.reload_routes = true", "config.reload_routes = false")
     end
+    # rubocop:enable Metrics/AbcSize
 
     # Install Rails' built-in authentication generator?
     def generate_rails_authentication_assets

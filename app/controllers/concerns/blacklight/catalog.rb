@@ -21,6 +21,7 @@ module Blacklight::Catalog
   end
 
   # get search results from the solr index
+  # rubocop:disable Metrics/AbcSize
   def index
     @response = retrieve_search_results
 
@@ -33,6 +34,7 @@ module Blacklight::Catalog
       document_export_formats(format)
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
   # get a single document from the index
   # to add responses for formats other than html or json see _Blacklight::Document::Export_
@@ -59,6 +61,7 @@ module Blacklight::Catalog
   end
 
   # updates the search counter (allows the show view to paginate)
+  # rubocop:disable Metrics/AbcSize
   def track
     search_session['counter'] = params[:counter]
     search_session['id'] = params[:search_id]
@@ -73,8 +76,10 @@ module Blacklight::Catalog
       redirect_to({ action: :show, id: params[:id] }, status: :see_other)
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
   # displays values and pagination links for a single facet field
+  # rubocop:disable Metrics/AbcSize
   def facet
     # @facet is a Blacklight::Configuration::FacetField
     @facet = blacklight_config.facet_fields[params[:id]]
@@ -102,6 +107,7 @@ module Blacklight::Catalog
       format.json
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
   # method to serve up XML OpenSearch description and JSON autocomplete response
   def opensearch
@@ -242,6 +248,7 @@ module Blacklight::Catalog
     mail.deliver_now
   end
 
+  # rubocop:disable Metrics/AbcSize
   def sms_params_valid?
     if params[:to].blank?
       flash[:error] = I18n.t('blacklight.sms.errors.to.blank')
@@ -255,6 +262,7 @@ module Blacklight::Catalog
 
     flash[:error].blank?
   end
+  # rubocop:enable Metrics/AbcSize
   alias validate_sms_params sms_params_valid?
   Blacklight.deprecation.deprecate_methods(Blacklight::Catalog, validate_sms_params: 'use Catalog#sms_params_valid? instead')
 
@@ -262,6 +270,7 @@ module Blacklight::Catalog
     Blacklight::Engine.config.blacklight.sms_mappings
   end
 
+  # rubocop:disable Metrics/AbcSize
   def email_params_valid?
     if params[:to].blank?
       flash[:error] = I18n.t('blacklight.email.errors.to.blank')
@@ -271,6 +280,7 @@ module Blacklight::Catalog
 
     flash[:error].blank?
   end
+  # rubocop:enable Metrics/AbcSize
   alias validate_email_params email_params_valid?
   Blacklight.deprecation.deprecate_methods(Blacklight::Catalog, validate_email_params: 'use Catalog#email_params_valid? instead')
 

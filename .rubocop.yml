@@ -62,22 +62,11 @@ Metrics/ModuleLength:
     - "lib/blacklight/solr/search_builder_behavior.rb"
     - "lib/blacklight/solr/response/facets.rb"
 
-Metrics/AbcSize:
-  Max: 43
-  Exclude:
-    - "lib/blacklight/search_state/filter_field.rb"
-
-Metrics/CyclomaticComplexity:
-  Max: 13
-
 Metrics/MethodLength:
   Max: 27
 
 Metrics/ParameterLists:
   Max: 6
-
-Metrics/PerceivedComplexity:
-  Max: 14
 
 Lint/MissingSuper:
   Enabled: false

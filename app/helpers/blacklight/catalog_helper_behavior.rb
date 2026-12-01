@@ -43,6 +43,7 @@ module Blacklight::CatalogHelperBehavior
   #
   # @param [RSolr::Resource] collection (or other Kaminari-compatible objects)
   # @return [String]
+  # rubocop:disable Metrics/AbcSize
   def page_entries_info(collection, entry_name: nil)
     entry_name = if entry_name
                    entry_name.pluralize(collection.size, I18n.locale)
@@ -74,6 +75,7 @@ module Blacklight::CatalogHelperBehavior
                                                    count: collection.total_pages).html_safe
     end
   end
+  # rubocop:enable Metrics/AbcSize
 
   ##
   # Get the offset counter for a document
@@ -150,6 +152,7 @@ module Blacklight::CatalogHelperBehavior
   # Render an html <title> appropriate string for a set of search parameters
   # @param [ActionController::Parameters] params
   # @return [String]
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def render_search_to_page_title(search_state_or_params)
     search_state = if search_state_or_params.is_a? Blacklight::SearchState
                      search_state_or_params
@@ -173,6 +176,7 @@ module Blacklight::CatalogHelperBehavior
 
     constraints.join(t('blacklight.search.page_title.joiner'))
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   ##
   # Should we render a grouped response (because the response

@@ -87,6 +87,7 @@ module Blacklight
     #
     # @yield [Blacklight::ConstraintPresenter] facet constraint presenter
     # @return [Enumerator] if no block given
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def constraint_presenters
       return to_enum(:constraint_presenters) unless block_given?
 
@@ -103,6 +104,7 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     # Yields clause presenters for search clauses
     #

@@ -11,6 +11,7 @@ module Blacklight
 
       # @param [String,#value] item a filter item to add to the url
       # @return [Blacklight::SearchState] new state
+      # rubocop:disable Metrics/AbcSize
       def add(item)
         item = wrap_item(item)
         new_state = search_state.reset_search
@@ -25,6 +26,7 @@ module Blacklight
           field_facade.add(value)
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       # @param [String,#value] item a filter to remove from the url
       # @return [Blacklight::SearchState] new state
@@ -42,7 +44,7 @@ module Blacklight
 
       # Matrix the values of the pivoted fields
       # @return [Array] an array of applied filters
-      # rubocop:disable Lint/UnusedMethodArgument
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Lint/UnusedMethodArgument
       def values(except: [])
         return nil unless pivot.is_a?(Array) && pivot.present?
 
@@ -61,10 +63,11 @@ module Blacklight
           PivotValue.new(value: vals.shift, fq: pivot[1..].map(&:to_sym).zip(vals).to_h)
         end
       end
-      # rubocop:enable Lint/UnusedMethodArgument
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Lint/UnusedMethodArgument
 
       # @param [String, #value #fq] item a filter may represent in the url
       # @return [Boolean] whether the provided filter is currently applied/selected
+      # rubocop:disable Metrics/AbcSize
       def include?(item)
         return false unless pivot.is_a?(Array) && pivot.present?
 
@@ -76,6 +79,7 @@ module Blacklight
           m && params.dig(:f, k)&.include?(as_url_parameter(v))
         end
       end
+      # rubocop:enable Metrics/AbcSize
 
       class PivotValue
         attr_accessor :value, :fq
@@ -91,6 +95,7 @@ module Blacklight
 
       class QueryBuilder < Solr::AbstractFilterQueryBuilder
         # @return [Array] filter_query, subqueries
+        # rubocop:disable Metrics/AbcSize
         def call(filter, solr_parameters)
           existing = solr_parameters['fq']&.dup || []
           queries = []
@@ -104,6 +109,7 @@ module Blacklight
           end
           [queries - existing]
         end
+        # rubocop:enable Metrics/AbcSize
       end
 
       private

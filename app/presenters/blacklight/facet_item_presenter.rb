@@ -42,6 +42,7 @@ module Blacklight
     # Get the displayable version of a facet's value
     #
     # @return [String]
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def label
       label_value = if facet_item.respond_to? :label
                       facet_item.label
@@ -62,6 +63,7 @@ module Blacklight
         label_value.to_s
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     def value
       if facet_item.respond_to? :value
@@ -85,6 +87,7 @@ module Blacklight
     end
 
     # @private
+    # rubocop:disable Metrics/AbcSize
     def add_href(path_options = {})
       if facet_config.url_method
         view_context.public_send(facet_config.url_method, facet_config.key, facet_item)
@@ -92,5 +95,6 @@ module Blacklight
         view_context.search_action_path(search_state.add_facet_params_and_redirect(facet_config.key, facet_item).merge(path_options))
       end
     end
+    # rubocop:enable Metrics/AbcSize
   end
 end

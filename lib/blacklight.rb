@@ -62,6 +62,7 @@ module Blacklight
     @defaults_version == 'latest' ? Blacklight::VERSION : @defaults_version
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def self.blacklight_yml
     require 'erb'
     require 'yaml'
@@ -89,6 +90,7 @@ module Blacklight
 
     @blacklight_yml
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   def self.blacklight_yml?
     File.exist?(blacklight_config_file)
