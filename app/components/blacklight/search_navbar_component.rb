@@ -2,11 +2,14 @@
 
 module Blacklight
   class SearchNavbarComponent < Blacklight::Component
-    def initialize(blacklight_config:)
+    # @param [Blacklight::Configuration] blacklight_config
+    # @param [Blacklight::Document, nil] document the document the current page is about (e.g. on the show page)
+    def initialize(blacklight_config:, document: nil)
       @blacklight_config = blacklight_config
+      @document = document
     end
 
-    attr_reader :blacklight_config
+    attr_reader :blacklight_config, :document
 
     delegate :container_classes, to: :helpers
 
@@ -15,7 +18,9 @@ module Blacklight
     end
 
     def search_bar_component
-      search_bar_component_class.new(
+      Blacklight::Component.new_with_document(
+        search_bar_component_class,
+        document,
         url: helpers.search_action_url,
         advanced_search_url: helpers.search_action_url(action: 'advanced_search'),
         params: helpers.search_state.params_for_search.except(:qt),

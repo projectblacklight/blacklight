@@ -7,14 +7,17 @@ module Blacklight
     }
 
     renders_one :search_bar, lambda { |component: Blacklight::SearchNavbarComponent|
-      component.new(blacklight_config: blacklight_config)
+      Blacklight::Component.new_with_document(component, document, blacklight_config: blacklight_config)
     }
 
-    def initialize(blacklight_config:)
+    # @param [Blacklight::Configuration] blacklight_config
+    # @param [Blacklight::Document, nil] document the document the current page is about (e.g. on the show page)
+    def initialize(blacklight_config:, document: nil)
       @blacklight_config = blacklight_config
+      @document = document
     end
 
-    attr_reader :blacklight_config
+    attr_reader :blacklight_config, :document
 
     # Hack so that the default lambdas are triggered
     # so that we don't have to do c.with_top_bar() in the call.

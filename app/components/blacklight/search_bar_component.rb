@@ -15,7 +15,7 @@ module Blacklight
       method: 'GET', q: nil, query_param: :q,
       search_field: nil, autocomplete_path: nil,
       autofocus: nil, i18n: { scope: 'blacklight.search.form' },
-      form_options: {}
+      form_options: {}, document: nil
     )
       @url = url
       @advanced_search_url = advanced_search_url
@@ -30,8 +30,12 @@ module Blacklight
       @autofocus = autofocus
       @i18n = i18n
       @form_options = form_options
+      @document = document
     end
     # rubocop:enable Metrics/ParameterLists
+
+    # @return [Blacklight::Document, nil] the document the current page is about (e.g. on the show page)
+    attr_reader :document
 
     def autocomplete_path
       return nil unless blacklight_config.autocomplete_enabled
