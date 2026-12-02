@@ -30,7 +30,7 @@ module Blacklight
       @autofocus = autofocus
       @i18n = i18n
       @form_options = form_options
-      @document = document
+      assign_document(document)
     end
     # rubocop:enable Metrics/ParameterLists
 

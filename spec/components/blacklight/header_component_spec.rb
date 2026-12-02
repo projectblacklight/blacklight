@@ -42,4 +42,34 @@ RSpec.describe Blacklight::HeaderComponent, type: :component do
       expect(page).to have_css '#context-document', text: 'abc'
     end
   end
+
+  context 'when a subclass assigns @document before calling super' do
+    let(:document) { SolrDocument.new(id: 'abc') }
+    let(:subclass) do
+      Class.new(described_class) do
+        def self.name = 'EarlyDocumentHeaderComponent'
+
+        def initialize(record:, **)
+          @document = record
+          super(**)
+        end
+      end
+    end
+
+    before do
+      allow(Blacklight.deprecation).to receive(:warn)
+    end
+
+    it 'keeps the subclass document and warns' do
+      component = subclass.new(blacklight_config: CatalogController.blacklight_config, record: document)
+      expect(component.document).to eq document
+      expect(Blacklight.deprecation).to have_received(:warn).with(/EarlyDocumentHeaderComponent assigns @document before calling super/)
+    end
+
+    it 'uses the document passed to super when there is one' do
+      other = SolrDocument.new(id: 'xyz')
+      component = subclass.new(blacklight_config: CatalogController.blacklight_config, record: document, document: other)
+      expect(component.document).to eq other
+    end
+  end
 end

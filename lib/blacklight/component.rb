@@ -56,5 +56,20 @@ module Blacklight
                                     "Blacklight 10 will always pass it.")
       end
     end
+
+    private
+
+    # Set @document without clobbering a value a subclass assigned before calling super.
+    # @api private
+    # @todo In Blacklight 10, replace calls with a plain `@document = document`
+    def assign_document(document)
+      if instance_variable_defined?(:@document)
+        Blacklight.deprecation.warn("#{self.class.name} assigns @document before calling super. " \
+                                    "Blacklight 10 will overwrite it with the `document:` argument; " \
+                                    "pass the document to super instead.")
+      end
+
+      @document = document if document
+    end
   end
 end

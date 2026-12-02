@@ -14,7 +14,7 @@ module Blacklight
     # @param [Blacklight::Document, nil] document the document the current page is about (e.g. on the show page)
     def initialize(blacklight_config:, document: nil)
       @blacklight_config = blacklight_config
-      @document = document
+      assign_document(document)
     end
 
     attr_reader :blacklight_config, :document
