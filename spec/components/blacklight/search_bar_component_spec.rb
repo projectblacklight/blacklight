@@ -3,10 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe Blacklight::SearchBarComponent, type: :component do
-  let(:instance) { described_class.new(url: search_action_url, params: params_for_search, advanced_search_url: '/advanced') }
+  let(:instance) { described_class.new(url: search_action_url, search_state: search_state, advanced_search_url: '/advanced') }
 
   let(:search_action_url) { '/catalog' }
-  let(:params_for_search) { { q: 'testParamValue' } }
+  let(:search_state) { Blacklight::SearchState.new({ q: 'testParamValue', f: { format: ['Book'] } }, blacklight_config) }
   let(:blacklight_config) do
     Blacklight::Configuration.new.configure do |config|
       config.view = { list: nil, abc: nil }
@@ -16,6 +16,53 @@ RSpec.describe Blacklight::SearchBarComponent, type: :component do
 
   before do
     allow(vc_test_controller).to receive(:blacklight_config).and_return(blacklight_config)
+  end
+
+  describe 'search state' do
+    subject(:render) { render_inline(instance) }
+
+    it 'uses the search state for the query and hidden params' do
+      expect(render.css("input[name='q'][value='testParamValue']")).to be_present
+      expect(render.css("input[type='hidden'][name='f[format][]'][value='Book']")).to be_present
+    end
+
+    context 'when params are given' do
+      let(:instance) { described_class.new(url: search_action_url, advanced_search_url: '/advanced', search_state: search_state, params: { q: 'other', f: { x: ['y'] } }) }
+
+      it 'prefers the params' do
+        expect(render.css("input[name='q'][value='other']")).to be_present
+        expect(render.css("input[type='hidden'][name='f[x][]'][value='y']")).to be_present
+        expect(render.css("input[type='hidden'][name='f[format][]']")).not_to be_present
+      end
+    end
+
+    context 'when search_state is not given' do
+      let(:instance) { described_class.new(url: search_action_url, advanced_search_url: '/advanced', params: { q: 'deprecated' }) }
+
+      before do
+        allow(Blacklight.deprecation).to receive(:warn)
+      end
+
+      it 'warns and still renders with the params' do
+        expect(render.css("input[name='q'][value='deprecated']")).to be_present
+        expect(Blacklight.deprecation).to have_received(:warn).with(/without search_state/)
+      end
+    end
+
+    context 'when neither search_state nor params are given' do
+      let(:instance) { described_class.new(url: search_action_url, advanced_search_url: '/advanced') }
+
+      before do
+        allow(Blacklight.deprecation).to receive(:warn)
+        allow(vc_test_controller).to receive(:search_state).and_return(search_state)
+      end
+
+      it 'warns and falls back to helpers.search_state' do
+        expect(render.css("input[name='q'][value='testParamValue']")).to be_present
+        expect(render.css("input[type='hidden'][name='f[format][]'][value='Book']")).to be_present
+        expect(Blacklight.deprecation).to have_received(:warn).with(/without search_state/)
+      end
+    end
   end
 
   context 'with the default button' do

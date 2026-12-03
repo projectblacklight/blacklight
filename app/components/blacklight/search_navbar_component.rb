@@ -23,6 +23,7 @@ module Blacklight
         document,
         url: helpers.search_action_url,
         advanced_search_url: helpers.search_action_url(action: 'advanced_search'),
+        search_state: helpers.search_state,
         params: helpers.search_state.params_for_search.except(:qt),
         autocomplete_path: suggest_index_catalog_path
       )
