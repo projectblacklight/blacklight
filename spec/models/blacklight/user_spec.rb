@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe "Blacklight::User", :api do
-  subject { create_user email: 'xyz@example.com', password: 'xyz12345' }
+  subject(:user) { create_user email: 'xyz@example.com', password: 'xyz12345' }
 
   def mock_bookmark document_id
     Bookmark.new document_id: document_id, document_type: SolrDocument.to_s
@@ -33,13 +33,13 @@ RSpec.describe "Blacklight::User", :api do
 
   describe "#bookmarks_for_documents" do
     before do
-      subject.bookmarks << mock_bookmark(1)
-      subject.bookmarks << mock_bookmark(2)
-      subject.bookmarks << mock_bookmark(3)
+      user.bookmarks << mock_bookmark(1)
+      user.bookmarks << mock_bookmark(2)
+      user.bookmarks << mock_bookmark(3)
     end
 
     it "returns all the bookmarks that match the given documents" do
-      bookmarks = subject.bookmarks_for_documents([SolrDocument.new(id: 1), SolrDocument.new(id: 2)])
+      bookmarks = user.bookmarks_for_documents([SolrDocument.new(id: 1), SolrDocument.new(id: 2)])
       expect(bookmarks).to have(2).items
       expect(bookmarks.first.document_id).to eq "1"
       expect(bookmarks.last.document_id).to eq "2"
@@ -48,25 +48,25 @@ RSpec.describe "Blacklight::User", :api do
 
   describe "#document_is_bookmarked?" do
     before do
-      subject.bookmarks << mock_bookmark(1)
+      user.bookmarks << mock_bookmark(1)
     end
 
     it "is true if the document is bookmarked" do
-      expect(subject).to be_document_is_bookmarked(SolrDocument.new(id: 1))
+      expect(user).to be_document_is_bookmarked(SolrDocument.new(id: 1))
     end
 
     it "is false if the document is not bookmarked" do
-      expect(subject).not_to be_document_is_bookmarked(SolrDocument.new(id: 2))
+      expect(user).not_to be_document_is_bookmarked(SolrDocument.new(id: 2))
     end
   end
 
   describe "#existing_bookmark_for" do
     before do
-      subject.bookmarks << mock_bookmark(1)
+      user.bookmarks << mock_bookmark(1)
     end
 
     it "returns the bookmark for that document id" do
-      expect(subject.existing_bookmark_for(SolrDocument.new(id: 1))).to eq subject.bookmarks.first
+      expect(user.existing_bookmark_for(SolrDocument.new(id: 1))).to eq user.bookmarks.first
     end
   end
 
@@ -74,7 +74,7 @@ RSpec.describe "Blacklight::User", :api do
     it 'is the configured display key by default' do
       display_key = User.column_names.include?("email_address") ? :email_address : :email
 
-      expect(subject.to_s).to eq subject.public_send(display_key)
+      expect(user.to_s).to eq user.public_send(display_key)
     end
 
     context 'when no configured display key method is provided' do
@@ -82,15 +82,15 @@ RSpec.describe "Blacklight::User", :api do
       let(:old_method) { subject.class.instance_method(display_key) }
 
       before do
-        subject.class.send(:undef_method, old_method.name)
+        user.class.send(:undef_method, old_method.name)
       end
 
       after do
-        subject.class.send(:define_method, old_method.name, old_method)
+        user.class.send(:define_method, old_method.name, old_method)
       end
 
       it 'still provides a string' do
-        expect(subject.to_s).to be_a String
+        expect(user.to_s).to be_a String
       end
     end
   end

@@ -13,7 +13,7 @@ RSpec.describe Blacklight::ClausePresenter, type: :presenter do
 
   describe '#field_label' do
     it 'returns a label for the field' do
-      expect(subject.field_label).to eq 'Some Field'
+      expect(presenter.field_label).to eq 'Some Field'
     end
   end
 
@@ -21,7 +21,7 @@ RSpec.describe Blacklight::ClausePresenter, type: :presenter do
     let(:params) { { clause: { '0' => { query: 'some search string' } } } }
 
     it 'returns the query value for the clause' do
-      expect(subject.label).to eq 'some search string'
+      expect(presenter.label).to eq 'some search string'
     end
   end
 
@@ -29,7 +29,7 @@ RSpec.describe Blacklight::ClausePresenter, type: :presenter do
     let(:params) { { clause: { '0' => { query: 'some_search_string' } } } }
 
     it 'returns the href to remove the search clause' do
-      expect(subject.remove_href).not_to include 'some_search_string'
+      expect(presenter.remove_href).not_to include 'some_search_string'
     end
   end
 end

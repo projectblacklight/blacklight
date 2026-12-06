@@ -31,7 +31,7 @@ RSpec.describe Blacklight::IndexPresenter, :api do
     end
 
     it 'returns the list from the configs' do
-      expect(subject.send(:fields).keys).to eq ['title']
+      expect(presenter.send(:fields).keys).to eq ['title']
     end
   end
 

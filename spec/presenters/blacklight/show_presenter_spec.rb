@@ -57,13 +57,13 @@ RSpec.describe Blacklight::ShowPresenter, :api do
     end
 
     context "with no arguments" do
-      subject { presenter.link_rel_alternates }
+      subject(:link_rel_alternates) { presenter.link_rel_alternates }
 
       it "generates <link rel=alternate> tags" do
         tmp_value = Capybara.ignore_hidden_elements
         Capybara.ignore_hidden_elements = false
         document.export_formats.each_pair do |format, _spec|
-          expect(subject).to have_css("link[href$='.#{format}']", count: 1) do |tag|
+          expect(link_rel_alternates).to have_css("link[href$='.#{format}']", count: 1) do |tag|
             expect(tag["rel"]).to eq "alternate"
             expect(tag["title"]).to eq format.to_s
             expect(tag["href"]).to eq "url.#{format}"
@@ -76,23 +76,23 @@ RSpec.describe Blacklight::ShowPresenter, :api do
     end
 
     context "with unique: true" do
-      subject { presenter.link_rel_alternates(unique: true) }
+      subject(:link_rel_alternates) { presenter.link_rel_alternates(unique: true) }
 
       it "respects unique: true" do
         tmp_value = Capybara.ignore_hidden_elements
         Capybara.ignore_hidden_elements = false
-        expect(subject).to have_css("link[type='application/weird']", count: 1)
+        expect(link_rel_alternates).to have_css("link[type='application/weird']", count: 1)
         Capybara.ignore_hidden_elements = tmp_value
       end
     end
 
     context "with exclude" do
-      subject { presenter.link_rel_alternates(unique: true) }
+      subject(:link_rel_alternates) { presenter.link_rel_alternates(unique: true) }
 
       it "excludes formats from :exclude" do
         tmp_value = Capybara.ignore_hidden_elements
         Capybara.ignore_hidden_elements = false
-        expect(subject).to have_no_css("link[href$='.weird_dup']")
+        expect(link_rel_alternates).to have_no_css("link[href$='.weird_dup']")
         Capybara.ignore_hidden_elements = tmp_value
       end
     end
@@ -104,57 +104,57 @@ RSpec.describe Blacklight::ShowPresenter, :api do
     end
 
     it 'returns the list from the configs' do
-      expect(subject.send(:fields).keys).to eq ['title']
+      expect(presenter.send(:fields).keys).to eq ['title']
     end
   end
 
   describe "#heading" do
     it "falls back to an id" do
-      expect(subject.heading).to eq document.id
+      expect(presenter.heading).to eq document.id
     end
 
     it "returns the value of the field" do
       config.show.title_field = 'some_field'
-      expect(subject.heading).to eq "value"
+      expect(presenter.heading).to eq "value"
     end
 
     it "returns the first present value" do
       config.show.title_field = %w[a_field_that_doesnt_exist some_field]
-      expect(subject.heading).to eq "value"
+      expect(presenter.heading).to eq "value"
     end
 
     it "can use explicit field configuration" do
       config.show.title_field = Blacklight::Configuration::DisplayField.new(field: 'x', values: ->(*_) { 'hardcoded' })
-      expect(subject.heading).to eq 'hardcoded'
+      expect(presenter.heading).to eq 'hardcoded'
     end
 
     context "with an empty document" do
       let(:document) { SolrDocument.new({}) }
 
       it "returns an empty string as the heading" do
-        expect(subject.heading).to eq("")
+        expect(presenter.heading).to eq("")
       end
     end
   end
 
   describe "#html_title" do
     it "falls back to an id" do
-      expect(subject.html_title).to eq document.id
+      expect(presenter.html_title).to eq document.id
     end
 
     it "returns the value of the field" do
       config.show.html_title_field = 'some_field'
-      expect(subject.html_title).to eq "value"
+      expect(presenter.html_title).to eq "value"
     end
 
     it "returns the first present value" do
       config.show.html_title_field = %w[a_field_that_doesnt_exist some_field]
-      expect(subject.html_title).to eq "value"
+      expect(presenter.html_title).to eq "value"
     end
 
     it "can use explicit field configuration" do
       config.show.html_title_field = Blacklight::Configuration::DisplayField.new(field: 'x', values: ->(*_) { 'hardcoded' })
-      expect(subject.html_title).to eq 'hardcoded'
+      expect(presenter.html_title).to eq 'hardcoded'
     end
   end
 end

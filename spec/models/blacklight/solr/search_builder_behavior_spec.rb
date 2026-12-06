@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
-  subject { search_builder.with(user_params) }
+  subject(:builder) { search_builder.with(user_params) }
 
   let(:single_facet) { { format: ['Book'] } }
   let(:search_builder_class) do
@@ -24,7 +24,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     subject { search_builder }
 
     it "uses the class-level default_processor_chain" do
-      expect(subject.processor_chain).to eq search_builder_class.default_processor_chain
+      expect(search_builder.processor_chain).to eq search_builder_class.default_processor_chain
     end
   end
 
@@ -37,13 +37,13 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     let(:user_params) { { search_field: 'all_fields' } }
 
     it 'deep merges hash values' do
-      expect(subject.to_hash.dig(:json, :whatever)).to eq [1, 2, 3]
-      expect(subject.to_hash.dig(:json, :and_also)).to eq [4, 5, 6]
+      expect(builder.to_hash.dig(:json, :whatever)).to eq [1, 2, 3]
+      expect(builder.to_hash.dig(:json, :and_also)).to eq [4, 5, 6]
     end
   end
 
   context "with a complex parameter environment" do
-    subject { search_builder.with(user_params).processed_parameters }
+    subject(:processed_parameters) { search_builder.with(user_params).processed_parameters }
 
     let(:user_params) do
       { :search_field => "test_field", :q => "test query", "facet.field" => "extra_facet" }
@@ -64,32 +64,32 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     end
 
     it "merges parameters from search_field definition" do
-      expect(subject[:qf]).to eq "fieldOne^2.3 fieldTwo fieldThree^0.4"
-      expect(subject[:spellcheck]).to eq 'false'
+      expect(processed_parameters[:qf]).to eq "fieldOne^2.3 fieldTwo fieldThree^0.4"
+      expect(processed_parameters[:spellcheck]).to eq 'false'
     end
 
     it "merges empty string parameters from search_field definition" do
-      expect(subject[:pf]).to eq ""
+      expect(processed_parameters[:pf]).to eq ""
     end
 
     describe "should respect proper precedence of settings," do
       it "does not put :search_field in produced params" do
-        expect(subject[:search_field]).to be_nil
+        expect(processed_parameters[:search_field]).to be_nil
       end
 
       it "falls through to BL general defaults for qt not otherwise specified" do
-        expect(subject[:qt]).to eq blacklight_config[:default_solr_params][:qt]
+        expect(processed_parameters[:qt]).to eq blacklight_config[:default_solr_params][:qt]
       end
 
       it "takes q from request params" do
-        expect(subject[:q]).to eq "test query"
+        expect(processed_parameters[:q]).to eq "test query"
       end
     end
   end
 
   # SPECS for actual search parameter generation
   describe "#processed_parameters" do
-    subject do
+    subject(:processed_parameters) do
       search_builder.with(user_params).processed_parameters
     end
 
@@ -102,12 +102,12 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
           solr_params[:wt] = "TESTING"
         end
 
-        expect(subject[:wt]).to eq "TESTING"
+        expect(processed_parameters[:wt]).to eq "TESTING"
       end
     end
 
     it "generates a facet limit" do
-      expect(subject[:'f.subject_ssim.facet.limit']).to eq 21
+      expect(processed_parameters[:'f.subject_ssim.facet.limit']).to eq 21
     end
 
     context 'with a negative facet limit' do
@@ -116,7 +116,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it 'is negative' do
-        expect(subject[:'f.subject_ssim.facet.limit']).to eq(-1)
+        expect(processed_parameters[:'f.subject_ssim.facet.limit']).to eq(-1)
       end
     end
 
@@ -126,13 +126,13 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it 'is negative' do
-        expect(subject[:'f.subject_ssim.facet.limit']).to eq 0
+        expect(processed_parameters[:'f.subject_ssim.facet.limit']).to eq 0
       end
     end
 
     it "handles no facet_limits in config" do
       blacklight_config.facet_fields = {}
-      expect(subject).not_to have_key(:'f.subject_ssim.facet.limit')
+      expect(processed_parameters).not_to have_key(:'f.subject_ssim.facet.limit')
     end
 
     describe "with max per page enforced" do
@@ -146,7 +146,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
 
       it "enforces max_per_page against all parameters" do
         expect(blacklight_config.max_per_page).to eq 123
-        expect(subject[:rows]).to eq 123
+        expect(processed_parameters[:rows]).to eq 123
       end
     end
 
@@ -160,33 +160,33 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it "uses the configured solr field name in queries" do
-        expect(subject).to include 'f.solr_field.facet.limit': 51,
-                                   'facet.field': ['{!ex=other}solr_field']
+        expect(processed_parameters).to include 'f.solr_field.facet.limit': 51,
+                                                'facet.field': ['{!ex=other}solr_field']
       end
     end
 
     describe 'for an entirely empty search' do
       it 'does not have a q param' do
-        expect(subject[:q]).to be_nil
-        expect(subject["spellcheck.q"]).to be_nil
+        expect(processed_parameters[:q]).to be_nil
+        expect(processed_parameters["spellcheck.q"]).to be_nil
       end
 
       it 'has default rows' do
-        expect(subject[:rows]).to eq 10
+        expect(processed_parameters[:rows]).to eq 10
       end
 
       it 'has default facet fields' do
         # remove local params from the facet.field
-        expect(subject[:'facet.field'].map { |x| x.gsub(/\{![^}]+\}/, '') }).to match_array %w[format subject_ssim pub_date_ssim language_ssim lc_1letter_ssim subject_geo_ssim subject_era_ssim]
+        expect(processed_parameters[:'facet.field'].map { |x| x.gsub(/\{![^}]+\}/, '') }).to match_array %w[format subject_ssim pub_date_ssim language_ssim lc_1letter_ssim subject_geo_ssim subject_era_ssim]
       end
 
       it "does not have a default qt" do
-        expect(subject[:qt]).to be_nil
+        expect(processed_parameters[:qt]).to be_nil
       end
 
       it "has no fq" do
-        expect(subject[:phrase_filters]).to be_blank
-        expect(subject[:fq]).to be_blank
+        expect(processed_parameters[:phrase_filters]).to be_blank
+        expect(processed_parameters[:fq]).to be_blank
       end
     end
 
@@ -194,7 +194,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { q: nil } }
 
       it "does not populate the q parameter in solr parameters" do
-        expect(subject).not_to have_key :q
+        expect(processed_parameters).not_to have_key :q
       end
     end
 
@@ -202,7 +202,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { q: "" } }
 
       it "returns empty string q in solr parameters" do
-        expect(subject[:q]).to eq ""
+        expect(processed_parameters[:q]).to eq ""
       end
     end
 
@@ -210,8 +210,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { 'q' => 'another value', q: "some query" } }
 
       it "only has one value for the key 'q' regardless if a symbol or string" do
-        expect(subject[:q]).to eq 'some query'
-        expect(subject['q']).to eq 'some query'
+        expect(processed_parameters[:q]).to eq 'some query'
+        expect(processed_parameters['q']).to eq 'some query'
       end
     end
 
@@ -219,12 +219,12 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { f: single_facet } }
 
       it "has proper solr parameters" do
-        expect(subject[:q]).to be_blank
-        expect(subject["spellcheck.q"]).to be_blank
+        expect(processed_parameters[:q]).to be_blank
+        expect(processed_parameters["spellcheck.q"]).to be_blank
 
         single_facet.each_value do |value|
           value.each do |v|
-            expect(subject[:fq]).to include("{!term f=#{single_facet.keys[0]}}#{v}")
+            expect(processed_parameters[:fq]).to include("{!term f=#{single_facet.keys[0]}}#{v}")
           end
         end
       end
@@ -234,7 +234,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { f: { "format" => [""] } } }
 
       it "does not add any fq to solr" do
-        expect(subject[:fq]).to be_blank
+        expect(processed_parameters[:fq]).to be_blank
       end
     end
 
@@ -246,7 +246,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
           value_list ||= []
           value_list = [value_list] unless value_list.respond_to? :each
           value_list.each do |value|
-            expect(subject[:fq]).to include("{!term f=#{facet_field}}#{value}")
+            expect(processed_parameters[:fq]).to include("{!term f=#{facet_field}}#{value}")
           end
         end
       end
@@ -260,10 +260,10 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
           value_list ||= []
           value_list = [value_list] unless value_list.respond_to? :each
           value_list.each do |value|
-            expect(subject[:fq]).to include("{!term f=#{facet_field}}#{value}")
+            expect(processed_parameters[:fq]).to include("{!term f=#{facet_field}}#{value}")
           end
         end
-        expect(subject[:q]).to eq mult_word_query
+        expect(processed_parameters[:q]).to eq mult_word_query
       end
     end
 
@@ -277,8 +277,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it "has proper solr parameters" do
-        expect(subject[:fq]).to include('some:filter')
-        expect(subject[:qq1]).to include('abc')
+        expect(processed_parameters[:fq]).to include('some:filter')
+        expect(processed_parameters[:qq1]).to include('abc')
       end
     end
 
@@ -292,8 +292,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it "has proper solr parameters" do
-        expect(subject[:fq]).to include('some:filter', 'another:filter')
-        expect(subject[:qq1]).to include('abc')
+        expect(processed_parameters[:fq]).to include('some:filter', 'another:filter')
+        expect(processed_parameters[:qq1]).to include('abc')
       end
     end
 
@@ -305,8 +305,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it "has proper solr parameters" do
-        expect(subject[:fq]).to include('{!term f=foo}value')
-        expect(subject.dig(:json, :facet, 'json_facet')).to include(
+        expect(processed_parameters[:fq]).to include('{!term f=foo}value')
+        expect(processed_parameters.dig(:json, :facet, 'json_facet')).to include(
           field: 'foo',
           type: 'terms',
           bar: 'baz'
@@ -318,10 +318,10 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { f_inclusive: { format: %w[Book Movie CD] } } }
 
       it "has proper solr parameters" do
-        expect(subject[:fq]).to include('{!lucene}{!query v=$f_inclusive.format.0} OR {!query v=$f_inclusive.format.1} OR {!query v=$f_inclusive.format.2}')
-        expect(subject['f_inclusive.format.0']).to eq '{!term f=format}Book'
-        expect(subject['f_inclusive.format.1']).to eq '{!term f=format}Movie'
-        expect(subject['f_inclusive.format.2']).to eq '{!term f=format}CD'
+        expect(processed_parameters[:fq]).to include('{!lucene}{!query v=$f_inclusive.format.0} OR {!query v=$f_inclusive.format.1} OR {!query v=$f_inclusive.format.2}')
+        expect(processed_parameters['f_inclusive.format.0']).to eq '{!term f=format}Book'
+        expect(processed_parameters['f_inclusive.format.1']).to eq '{!term f=format}Movie'
+        expect(processed_parameters['f_inclusive.format.2']).to eq '{!term f=format}CD'
       end
     end
 
@@ -338,36 +338,36 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it "looks up qt from field definition" do
-        expect(subject[:qt]).to eq "search"
+        expect(processed_parameters[:qt]).to eq "search"
       end
 
       it "does not include weird keys not in field definition" do
-        expect(subject[:phrase_filters]).to be_nil
-        expect(subject[:commit]).to be_nil
-        expect(subject[:action]).to be_nil
-        expect(subject[:controller]).to be_nil
+        expect(processed_parameters[:phrase_filters]).to be_nil
+        expect(processed_parameters[:commit]).to be_nil
+        expect(processed_parameters[:action]).to be_nil
+        expect(processed_parameters[:controller]).to be_nil
       end
 
       it "includes proper 'q', possibly with LocalParams" do
-        expect(subject[:q]).to match(/(\{[^}]+\})?wome/)
+        expect(processed_parameters[:q]).to match(/(\{[^}]+\})?wome/)
       end
 
       it "includes proper 'q' when LocalParams are used" do
-        expect(subject[:q]).to match(/\{[^}]+\}wome/) if /\{[^}]+\}/.match?(subject[:q])
+        expect(processed_parameters[:q]).to match(/\{[^}]+\}wome/) if /\{[^}]+\}/.match?(processed_parameters[:q])
       end
 
       it "includes spellcheck.q, without LocalParams" do
-        expect(subject["spellcheck.q"]).to eq "wome"
+        expect(processed_parameters["spellcheck.q"]).to eq "wome"
       end
 
       it "includes spellcheck.dictionary from field def solr_parameters" do
-        expect(subject[:'spellcheck.dictionary']).to eq "subject"
+        expect(processed_parameters[:'spellcheck.dictionary']).to eq "subject"
       end
 
       it "adds on :solr_local_parameters using Solr LocalParams style" do
         # q == "{!pf=$subject_pf $qf=subject_qf} wome", make sure
         # the LocalParams are really there
-        subject[:q] =~ /^\{!([^}]+)\}/
+        processed_parameters[:q] =~ /^\{!([^}]+)\}/
         key_value_pairs = Regexp.last_match(1).split
         expect(key_value_pairs).to include("pf=$subject_pf")
         expect(key_value_pairs).to include("qf=$subject_qf")
@@ -381,7 +381,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
         end
 
         it "includes spellcheck.q, without LocalParams" do
-          expect(subject["spellcheck.q"]).to eq "wome"
+          expect(processed_parameters["spellcheck.q"]).to eq "wome"
         end
       end
     end
@@ -402,26 +402,26 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       end
 
       it 'sets solr parameters from the field' do
-        expect(subject[:some]).to eq :parameter
+        expect(processed_parameters[:some]).to eq :parameter
       end
 
       it 'does not set a q parameter' do
-        expect(subject).not_to have_key :q
+        expect(processed_parameters).not_to have_key :q
       end
 
       it 'includes the user query in the JSON query DSL request' do
-        expect(subject.dig(:json, :query, :bool, :must, 0, :edismax)).to include query: 'wome'
+        expect(processed_parameters.dig(:json, :query, :bool, :must, 0, :edismax)).to include query: 'wome'
       end
 
       it 'includes addtional clause parameters for the field' do
-        expect(subject.dig(:json, :query, :bool, :must, 0, :edismax)).to include another: :parameter
+        expect(processed_parameters.dig(:json, :query, :bool, :must, 0, :edismax)).to include another: :parameter
       end
 
       context 'with an empty search' do
         let(:subject_search_params) { { commit: "search", search_field: "subject", action: "index", controller: "catalog", rows: "10", q: nil } }
 
         it 'does not add nil query value clauses to json query' do
-          expect(subject).not_to have_key :json
+          expect(processed_parameters).not_to have_key :json
         end
       end
     end
@@ -429,7 +429,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     describe "sorting" do
       context 'when the user has not provided a value' do
         it 'sends the default sort parameter to solr' do
-          expect(subject[:sort]).to eq 'score desc, pub_date_si desc, title_si asc'
+          expect(processed_parameters[:sort]).to eq 'score desc, pub_date_si desc, title_si asc'
         end
       end
 
@@ -440,7 +440,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
         end
 
         it "does not send a sort parameter to solr if the sort value is blank" do
-          expect(subject).not_to have_key(:sort)
+          expect(processed_parameters).not_to have_key(:sort)
         end
       end
 
@@ -448,7 +448,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
         let(:user_params) { { sort: 'title_si asc, pub_date_si desc' } }
 
         it "passes them through" do
-          expect(subject[:sort]).to eq 'title_si asc, pub_date_si desc'
+          expect(processed_parameters[:sort]).to eq 'title_si asc, pub_date_si desc'
         end
       end
 
@@ -456,7 +456,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
         let(:user_params) { { sort: 'year-desc' } }
 
         it "passes solr sort paramters through" do
-          expect(subject[:sort]).to eq 'pub_date_si desc, title_si asc'
+          expect(processed_parameters[:sort]).to eq 'pub_date_si desc, title_si asc'
         end
       end
 
@@ -464,7 +464,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
         let(:user_params) { { sort: 'bad' } }
 
         it "removes them" do
-          expect(subject).not_to have_key(:sort)
+          expect(processed_parameters).not_to have_key(:sort)
         end
       end
     end
@@ -493,15 +493,15 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { search_field: "custom_author_key", q: "query" } }
 
       it "passes through ordinary params" do
-        expect(subject[:qt]).to eq "author_qt"
-        expect(subject[:ps]).to eq "2"
-        expect(subject[:qf]).to eq "someField^1000"
+        expect(processed_parameters[:qt]).to eq "author_qt"
+        expect(processed_parameters[:ps]).to eq "2"
+        expect(processed_parameters[:qf]).to eq "someField^1000"
       end
 
       it "includes include local params with escaping" do
-        expect(subject[:q]).to include('qf=$author_qf')
-        expect(subject[:q]).to include('pf=\'you\\\'ll have \\" to escape this\'')
-        expect(subject[:q]).to include('pf2=$pf2_do_not_escape_or_quote')
+        expect(processed_parameters[:q]).to include('qf=$author_qf')
+        expect(processed_parameters[:q]).to include('pf=\'you\\\'ll have \\" to escape this\'')
+        expect(processed_parameters[:q]).to include('pf2=$pf2_do_not_escape_or_quote')
       end
     end
 
@@ -515,8 +515,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { search_field: 'built_query', q: 'value' } }
 
       it 'uses the provided query builder' do
-        expect(subject[:q]).to eq 'eulav'
-        expect(subject[:qq1]).to eq 'xyz'
+        expect(processed_parameters[:q]).to eq 'eulav'
+        expect(processed_parameters[:qq1]).to eq 'xyz'
       end
     end
   end
@@ -541,7 +541,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
 
       it "merges advanced search form parameters into solr parameters" do
         solr_parameters['existing.param'] = 'keep_me'
-        subject.add_facets_for_advanced_search_form(solr_parameters)
+        builder.add_facets_for_advanced_search_form(solr_parameters)
 
         expect(solr_parameters['facet.sort']).to eq 'count'
         expect(solr_parameters['facet.field']).to eq %w[format subject_ssim]
@@ -564,7 +564,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       it "does not merge advanced search form parameters" do
         solr_parameters['f.format.facet.limit'] = 21
 
-        subject.add_facets_for_advanced_search_form(solr_parameters)
+        builder.add_facets_for_advanced_search_form(solr_parameters)
 
         expect(solr_parameters['f.format.facet.limit']).to eq 21
       end
@@ -575,7 +575,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     it "converts a String fq into an Array" do
       solr_parameters = { fq: 'a string' }
 
-      subject.add_facet_fq_to_solr(solr_parameters)
+      builder.add_facet_fq_to_solr(solr_parameters)
 
       expect(solr_parameters[:fq]).to be_a Array
     end
@@ -586,7 +586,7 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
 
       it "does not add facet to solr_parameters" do
         solr_parameters = Blacklight::Solr::Request.new
-        subject.add_facet_fq_to_solr(solr_parameters)
+        builder.add_facet_fq_to_solr(solr_parameters)
         expect(solr_parameters[:fq]).to be_blank
       end
     end
@@ -834,63 +834,63 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
 
   describe "#add_facet_suggestion_parameters" do
     it "does not add anything when the builder has no facet_suggestion_query and no facet" do
-      expect(subject.facet).to be_nil
-      expect(subject.facet_suggestion_query).to be_nil
+      expect(builder.facet).to be_nil
+      expect(builder.facet_suggestion_query).to be_nil
       solr_params = Blacklight::Solr::Request.new
 
       expect do
-        subject.add_facet_suggestion_parameters(solr_params)
+        builder.add_facet_suggestion_parameters(solr_params)
       end.not_to(change { solr_params })
     end
 
     it "does not add anything when the builder has a facet_suggestion_query but no facet" do
-      subject.facet_suggestion_query = 'artic'
-      expect(subject.facet_suggestion_query).to eq 'artic'
-      expect(subject.facet).to be_nil
+      builder.facet_suggestion_query = 'artic'
+      expect(builder.facet_suggestion_query).to eq 'artic'
+      expect(builder.facet).to be_nil
       solr_params = Blacklight::Solr::Request.new
 
       expect do
-        subject.add_facet_suggestion_parameters(solr_params)
+        builder.add_facet_suggestion_parameters(solr_params)
       end.not_to(change { solr_params })
     end
 
     it "does not add anything when the builder has a facet but no facet_suggestion_query" do
-      subject.facet = 'subject_facet'
-      expect(subject.facet_suggestion_query).to be_nil
-      expect(subject.facet).to eq 'subject_facet'
+      builder.facet = 'subject_facet'
+      expect(builder.facet_suggestion_query).to be_nil
+      expect(builder.facet).to eq 'subject_facet'
       solr_params = Blacklight::Solr::Request.new
 
       expect do
-        subject.add_facet_suggestion_parameters(solr_params)
+        builder.add_facet_suggestion_parameters(solr_params)
       end.not_to(change { solr_params })
     end
 
     it "adds the facet_suggestion_query to facet.contains" do
-      subject.facet = 'subject_facet'
-      subject.facet_suggestion_query = 'artic'
+      builder.facet = 'subject_facet'
+      builder.facet_suggestion_query = 'artic'
       solr_params = Blacklight::Solr::Request.new
 
-      subject.add_facet_suggestion_parameters(solr_params)
+      builder.add_facet_suggestion_parameters(solr_params)
 
       expect(solr_params[:'facet.contains']).to eq 'artic'
     end
 
     it "adds the first part of facet_suggestion_query to facet.contains if it is extremely long" do
-      subject.facet = 'subject_facet'
-      subject.facet_suggestion_query = 'Call me Ishmael. Some years ago—never mind how long precisely'
+      builder.facet = 'subject_facet'
+      builder.facet_suggestion_query = 'Call me Ishmael. Some years ago—never mind how long precisely'
       solr_params = Blacklight::Solr::Request.new
 
-      subject.add_facet_suggestion_parameters(solr_params)
+      builder.add_facet_suggestion_parameters(solr_params)
 
       expect(solr_params[:'facet.contains']).to eq 'Call me Ishmael. Some years ago—never mind how long'
     end
 
     it "adds facet.contains.ignoreCase" do
-      subject.facet = 'subject_facet'
-      subject.facet_suggestion_query = 'artic'
+      builder.facet = 'subject_facet'
+      builder.facet_suggestion_query = 'artic'
       solr_params = Blacklight::Solr::Request.new
 
-      subject.add_facet_suggestion_parameters(solr_params)
+      builder.add_facet_suggestion_parameters(solr_params)
 
       expect(solr_params[:'facet.contains.ignoreCase']).to be true
     end
@@ -898,11 +898,11 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
 
   describe "#with_tag_ex" do
     it "adds an !ex local parameter if the facet configuration requests it" do
-      expect(subject.with_ex_local_param("xyz", "some-value")).to eq "{!ex=xyz}some-value"
+      expect(builder.with_ex_local_param("xyz", "some-value")).to eq "{!ex=xyz}some-value"
     end
 
     it "does not add an !ex local parameter if it isn't configured" do
-      expect(subject.with_ex_local_param(nil, "some-value")).to eq "some-value"
+      expect(builder.with_ex_local_param(nil, "some-value")).to eq "some-value"
     end
   end
 
@@ -910,17 +910,17 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     let(:user_params) { { op: 'must', clause: { '0': { field: 'title', query: 'the book' }, '1': { field: 'author', query: 'the person' } } } }
 
     it "has proper solr parameters" do
-      expect(subject.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 0, :edismax, :query)).to eq 'the book'
-      expect(subject.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 0, :edismax, :qf)).to eq '${title_qf}'
-      expect(subject.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 1, :edismax, :query)).to eq 'the person'
-      expect(subject.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 1, :edismax, :qf)).to eq '${author_qf}'
+      expect(builder.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 0, :edismax, :query)).to eq 'the book'
+      expect(builder.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 0, :edismax, :qf)).to eq '${title_qf}'
+      expect(builder.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 1, :edismax, :query)).to eq 'the person'
+      expect(builder.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must, 1, :edismax, :qf)).to eq '${author_qf}'
     end
 
     context 'with a clause for a search field that is not configured' do
       let(:user_params) { { op: 'must', clause: { '0': { field: 'not_a_real_field', query: 'cats' }, '1': { field: 'title', query: 'the book' } } } }
 
       it 'ignores that clause' do
-        must = subject.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must)
+        must = builder.to_hash.with_indifferent_access.dig(:json, :query, :bool, :must)
         expect(must.length).to eq 1
         expect(must.dig(0, :edismax, :query)).to eq 'the book'
       end
@@ -930,8 +930,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
       let(:user_params) { { op: 'must', clause: { '0': { field: 'not_a_real_field', query: 'cats' } } } }
 
       it 'does not switch to the JSON query DSL' do
-        expect(subject.to_hash).not_to include(:json, :defType)
-        expect(subject.to_hash[:spellcheck]).not_to eq 'false'
+        expect(builder.to_hash).not_to include(:json, :defType)
+        expect(builder.to_hash[:spellcheck]).not_to eq 'false'
       end
     end
   end
@@ -940,8 +940,8 @@ RSpec.describe Blacklight::Solr::SearchBuilderBehavior, :api do
     let(:user_params) { {} }
 
     it 'adds additional query filters on the search' do
-      subject.where(id: [1, 2, 3])
-      expect(subject.to_hash).to include q: '{!lucene}id:(1 OR 2 OR 3)'
+      builder.where(id: [1, 2, 3])
+      expect(builder.to_hash).to include q: '{!lucene}id:(1 OR 2 OR 3)'
     end
   end
 end
