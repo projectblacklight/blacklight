@@ -153,6 +153,18 @@ RSpec.describe CatalogHelper do
         expect(helper.rss_feed_link_tag).to be_nil
       end
     end
+
+    context "when feeds are disabled" do
+      let(:config) { Blacklight::Configuration.new(feeds_enabled: false) }
+
+      before do
+        allow(helper).to receive(:blacklight_config).and_return config
+      end
+
+      it "returns nil" do
+        expect(helper.rss_feed_link_tag).to be_nil
+      end
+    end
   end
 
   describe "atom_feed_link_tag" do
@@ -179,6 +191,18 @@ RSpec.describe CatalogHelper do
 
     context "when the atom view has been removed from the configuration" do
       let(:config) { Blacklight::Configuration.new.tap { |c| c.view.delete_field(:atom) } }
+
+      before do
+        allow(helper).to receive(:blacklight_config).and_return config
+      end
+
+      it "returns nil" do
+        expect(helper.atom_feed_link_tag).to be_nil
+      end
+    end
+
+    context "when feeds are disabled" do
+      let(:config) { Blacklight::Configuration.new(feeds_enabled: false) }
 
       before do
         allow(helper).to receive(:blacklight_config).and_return config

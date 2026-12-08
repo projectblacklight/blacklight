@@ -328,6 +328,13 @@ module Blacklight
       # @return [Boolean]
       property :enable_search_bar_autofocus, default: false
 
+      # @!attribute feeds_enabled
+      # Whether to serve RSS and Atom feeds of search results and advertise them
+      # with auto-discovery link tags. This may default to false in a future major release.
+      # @since v9.4.0
+      # @return [Boolean]
+      property :feeds_enabled, default: true
+
       # List the request parameters that compose the SearchState.
       # If you use a plugin that adds to the search state, then you can add the parameters
       # by modifiying this field.
@@ -581,6 +588,12 @@ module Blacklight
       end
 
       @view_config[[view_type, action_name]] ||= action_config(action_name, (view.fetch(view_type, nil) if view_type))
+    end
+
+    # @param [Symbol,#to_sym] format the feed format, e.g. :rss or :atom
+    # @return [Boolean] whether feeds are enabled and the format has a view configuration
+    def feed_enabled?(format)
+      feeds_enabled && view.key?(format.to_sym)
     end
 
     # YARD will include inline disabling as docs, cannot do multiline inside @!macro.  AND this must be separate from doc block.
