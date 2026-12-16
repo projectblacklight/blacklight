@@ -39,7 +39,7 @@ RSpec.describe Blacklight::LayoutHelperBehavior do
 
       it 'returns a string of classe(s)' do
         expect(helper.container_classes).to be_an String
-        expect(helper.container_classes).to eq 'container'
+        expect(helper.container_classes).to include 'container'
       end
     end
 
@@ -48,7 +48,7 @@ RSpec.describe Blacklight::LayoutHelperBehavior do
 
       it 'returns a string of classe(s)' do
         expect(helper.container_classes).to be_an String
-        expect(helper.container_classes).to eq 'container-fluid'
+        expect(helper.container_classes).to include 'container-fluid'
       end
     end
   end

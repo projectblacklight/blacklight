@@ -149,6 +149,11 @@ module Blacklight
       # set to nil if a checkbox is prefered to the icon
       property :bookmark_icon_component, default: Blacklight::Icons::BookmarkIconComponent
 
+      # @!attribute footer_component
+      # @since v9.4.0
+      # component class used to render a footer on every page
+      property :footer_component, default: Blacklight::FooterComponent
+
       # @!attribute index
       # General configuration for all views
       # @return [Blacklight::Configuration::ViewConfig::Index]

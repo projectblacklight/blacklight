@@ -45,7 +45,7 @@ module Blacklight
     # Set config.full_width_layout to true to use a fluid layout.
     # @return [String]
     def container_classes
-      blacklight_config.full_width_layout ? 'container-fluid' : 'container'
+      blacklight_config.full_width_layout ? 'container-fluid flex-grow-1' : 'container flex-grow-1'
     end
 
     ##
@@ -104,7 +104,13 @@ module Blacklight
     # @see render_body_class
     # @return [Array<String>]
     def extra_body_classes
-      @extra_body_classes ||= ["blacklight-#{controller.controller_name}", "blacklight-#{[controller.controller_name, controller.action_name].join('-')}"]
+      @extra_body_classes ||= [
+        "d-flex",
+        "flex-column",
+        "min-vh-100",
+        "blacklight-#{controller.controller_name}",
+        "blacklight-#{[controller.controller_name, controller.action_name].join('-')}"
+      ]
     end
 
     ##
