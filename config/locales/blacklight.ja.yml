@@ -139,6 +139,7 @@ ja:
           post_label: で検索
           title: 検索対象の項目
         submit: 検索
+        voice_search: 音声検索
       group:
         more: さらに表示 »
       header: 検索

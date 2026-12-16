@@ -164,6 +164,7 @@ ca:
           label: "cercar per"
           placeholder: "Cercar..."
         submit: "Cerca"
+        voice_search: "Cerca per veu"
       pagination:
         title: "Navegació pels resultats"
       pagination_info:

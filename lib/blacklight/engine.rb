@@ -49,7 +49,11 @@ module Blacklight
     end
 
     initializer "blacklight.importmap", before: "importmap" do |app|
-      app.config.importmap.paths << Engine.root.join("config/importmap.rb") if app.config.respond_to?(:importmap)
+      if app.config.respond_to?(:importmap)
+        app.config.importmap.paths << Engine.root.join("config/importmap.rb")
+        # Rebuild the cached importmap (in development) when Blacklight's JavaScript changes
+        app.config.importmap.cache_sweepers << Engine.root.join("app/javascript")
+      end
     end
 
     bl_global_config = OpenStructWithHashAccess.new

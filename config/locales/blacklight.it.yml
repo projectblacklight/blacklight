@@ -120,6 +120,7 @@ it:
           post_label: per
           title: Opzioni di ricerca mirate
         submit: Avvia la ricerca
+        voice_search: Ricerca vocale
       group:
         more: altri »
       header: Ricerca

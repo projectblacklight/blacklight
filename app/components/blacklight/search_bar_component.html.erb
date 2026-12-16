@@ -31,6 +31,7 @@
       <% end %>
 
       <%= append %>
+      <%= render Blacklight::VoiceSearchButtonComponent.new(text: scoped_t('voice_search')) %>
       <%= search_button || render(Blacklight::SearchButtonComponent.new(id: "#{@prefix}search", text: scoped_t('submit'))) %>
     </div>
   <% end %>

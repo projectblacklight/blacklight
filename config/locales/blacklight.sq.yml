@@ -118,6 +118,7 @@ sq:
           post_label: për
           title: Targeted search options
         submit: Kërko
+        voice_search: Kërkim me zë
       group:
         more: më shumë »
       header: Kërkimit
