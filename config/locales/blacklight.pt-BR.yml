@@ -118,6 +118,7 @@ pt-BR:
           post_label: por
           title: Opções da Busca
         submit: Buscar
+        voice_search: Pesquisa por voz
       group:
         more: mais »
       header: Busca

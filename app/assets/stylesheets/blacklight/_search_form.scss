@@ -27,6 +27,22 @@
   display: flex;
 }
 
+.voice-search-btn {
+  align-items: center;
+  display: flex;
+
+  // Match the search field's border. Doubled class to outrank the dark mode .btn-outline-secondary override.
+  &.btn-outline-secondary {
+    --bs-btn-border-color: var(--bs-border-color);
+  }
+
+  // Show the filled microphone while listening
+  &[aria-pressed="true"] .blacklight-icons-mic,
+  &[aria-pressed="false"] .blacklight-icons-mic_fill {
+    display: none;
+  }
+}
+
 // ensure that the search bar appears at the top of the page when focused using
 // anchor links, e.g. from the skip links navigation
 .search-field,

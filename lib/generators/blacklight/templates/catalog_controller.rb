@@ -273,6 +273,9 @@ class <%= controller_name.classify %>Controller < ApplicationController
     # mean") suggestion is offered.
     config.spell_max = 5
 
+    # Show a button for searching by voice in browsers that support the SpeechRecognition API
+    config.voice_search_enabled = true
+
     # Configuration for autocomplete suggester
     config.autocomplete_enabled = true
     config.autocomplete_path = 'suggest'
