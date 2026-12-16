@@ -269,8 +269,6 @@ RSpec/MultipleExpectations:
   Max: 16
 RSpec/MultipleMemoizedHelpers:
   Max: 14
-RSpec/NamedSubject:
-  Enabled: false
 RSpec/NestedGroups:
   Max: 5
 RSpec/DescribeClass:

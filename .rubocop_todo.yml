@@ -22,6 +22,12 @@ Naming/MemoizedInstanceVariableName:
     - "app/models/concerns/blacklight/document/semantic_fields.rb"
     - "lib/blacklight/solr/response.rb"
 
+# Offense count: 432
+# Configuration parameters: EnforcedStyle, IgnoreSharedExamples.
+# SupportedStyles: always, named_only
+RSpec/NamedSubject:
+  Enabled: false
+
 # Offense count: 17
 Rails/HelperInstanceVariable:
   Exclude:
