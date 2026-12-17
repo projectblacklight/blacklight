@@ -15,11 +15,6 @@ module Blacklight
         run 'yarn add @github/auto-complete-element'
       end
 
-      # Bootstrap 5 does not compile with Dart Sass 2
-      def pin_sass
-        run 'yarn add sass@^1'
-      end
-
       def add_package_assets
         append_to_file 'app/assets/stylesheets/application.bootstrap.scss' do
           <<~CONTENT
