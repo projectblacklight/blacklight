@@ -236,11 +236,20 @@ module Blacklight::Solr
       end
     end
 
+    # Solr parses start (and start + rows) as a 32-bit signed integer
+    SOLR_MAX_INT = (2**31) - 1
+
     ###
     # copy paging params from BL app over to solr, changing
     # app level per_page and page to Solr rows and start.
+    # @raise [Blacklight::Exceptions::PageOutOfRange] if the page exceeds blacklight_config.max_page,
+    #   or is too deep for Solr to serve
     def add_paging_to_solr(solr_params)
       solr_params[:rows] = rows
+
+      max_page = blacklight_config.max_page
+      raise Blacklight::Exceptions::PageOutOfRange, "page (#{page}) exceeds max_page (#{max_page})" if max_page && page > max_page
+      raise Blacklight::Exceptions::PageOutOfRange, "start (#{start}) + rows (#{rows}) exceeds #{SOLR_MAX_INT}" if start + rows.to_i > SOLR_MAX_INT
 
       solr_params[:start] = start if start.nonzero?
     end

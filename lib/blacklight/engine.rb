@@ -87,5 +87,6 @@ module Blacklight
     Blacklight::Engine.config.blacklight = bl_global_config
 
     config.action_dispatch.rescue_responses["Blacklight::Exceptions::RecordNotFound"] = :not_found
+    config.action_dispatch.rescue_responses["Blacklight::Exceptions::PageOutOfRange"] = :bad_request
   end
 end
