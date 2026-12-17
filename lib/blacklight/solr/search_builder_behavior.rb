@@ -208,9 +208,7 @@ module Blacklight::Solr
 
         solr_parameters[:"f.#{facet.field}.facet.sort"] = facet.sort if facet.sort
 
-        facet.solr_params&.each do |k, v|
-          solr_parameters[:"f.#{facet.field}.#{k}"] = v
-        end
+        add_field_solr_params(solr_parameters, facet)
 
         limit = facet_limit_with_pagination(field_name)
         solr_parameters[:"f.#{facet.field}.facet.limit"] = limit if limit
@@ -219,9 +217,7 @@ module Blacklight::Solr
 
     def add_solr_fields_to_query solr_parameters
       blacklight_config.show_fields.select(&method(:should_add_field_to_request?)).each_value do |field|
-        field.solr_params&.each do |k, v|
-          solr_parameters[:"f.#{field.field}.#{k}"] = v
-        end
+        add_field_solr_params(solr_parameters, field)
       end
 
       blacklight_config.index_fields.select(&method(:should_add_field_to_request?)).each_value do |field|
@@ -230,9 +226,7 @@ module Blacklight::Solr
           solr_parameters.append_highlight_field field.field
         end
 
-        field.solr_params&.each do |k, v|
-          solr_parameters[:"f.#{field.field}.#{k}"] = v
-        end
+        add_field_solr_params(solr_parameters, field)
       end
     end
 
@@ -358,6 +352,15 @@ module Blacklight::Solr
     # The key to use to retrieve the grouped field to display
     def grouped_key_for_results
       blacklight_config.view_config(action_name: :index).group
+    end
+
+    # Copy a field's configured solr_params into the request as field-specific (f.<field>.<param>) parameters
+    # @param [Blacklight::Solr::Request] solr_parameters
+    # @param [Blacklight::Configuration::Field] field_config
+    def add_field_solr_params(solr_parameters, field_config)
+      field_config.solr_params&.each do |k, v|
+        solr_parameters[:"f.#{field_config.field}.#{k}"] = v
+      end
     end
 
     def facet_fields_to_include_in_request
