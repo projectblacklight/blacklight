@@ -68,6 +68,7 @@ module Blacklight::Solr
     # @param [String] path solr path (defaults to blacklight_config.solr_path)
     # @param [Hash, Blacklight::SearchBuilder] solr_params parameters for RSolr::Client#send_and_receive
     # @return [Blacklight::Solr::Response] the solr response object
+    # rubocop:disable Metrics/AbcSize
     def send_and_receive(path, solr_params = {})
       request = build_solr_request(solr_params)
       instrument_solr_request(path, solr_params, method: request[:method]) do
@@ -82,6 +83,7 @@ module Blacklight::Solr
     rescue RSolr::Error::Http => e
       raise Blacklight::Exceptions::InvalidRequest, e.message
     end
+    # rubocop:enable Metrics/AbcSize
 
     # @return [Hash]
     # @!visibility private

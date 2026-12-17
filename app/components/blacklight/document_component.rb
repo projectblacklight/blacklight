@@ -114,6 +114,7 @@ module Blacklight
       ].compact.flatten
     end
 
+    # rubocop:disable Metrics/AbcSize
     def before_render
       with_title unless title
       with_thumbnail unless thumbnail
@@ -126,6 +127,7 @@ module Blacklight
         end
       end
     end
+    # rubocop:enable Metrics/AbcSize
 
     private
 

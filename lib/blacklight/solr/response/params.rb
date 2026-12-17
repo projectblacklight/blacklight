@@ -27,6 +27,7 @@ module Blacklight::Solr::Response::Params
     search_builder&.sort || single_valued_param(:sort)
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def facet_field_aggregation_options(facet_field_name)
     defaults = {
       sort: single_valued_param(:'facet.sort'),
@@ -49,6 +50,7 @@ module Blacklight::Solr::Response::Params
 
     options
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   private
 

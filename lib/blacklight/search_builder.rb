@@ -166,6 +166,7 @@ module Blacklight
       { fl: blacklight_config.document_model.unique_key }
     end
 
+    # rubocop:disable Metrics/AbcSize
     def for_previous_and_next_documents(index, window = 1)
       document_pagination_params = blacklight_config.document_pagination_params.dup
 
@@ -185,6 +186,7 @@ module Blacklight
 
       self
     end
+    # rubocop:enable Metrics/AbcSize
 
     # An undefined value that can be used to detect if a parameter was passed in or not, since nil and false may be valid values for some parameters.
     UNDEFINED = Object.new.freeze

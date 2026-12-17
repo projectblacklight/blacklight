@@ -10,6 +10,7 @@ module Blacklight::Solr
 
     private
 
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
     def facet_inclusive_value_to_fq_string(facet_field, values)
       return if values.blank?
 
@@ -30,10 +31,11 @@ module Blacklight::Solr
 
       ["{!lucene#{" #{local_params.join(' ')}" unless local_params.empty?}}#{filter_query}", solr_filters]
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 
     ##
     # Convert a facet/value pair into a solr fq parameter
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def facet_value_to_fq_string(facet_field, value, use_local_params: true)
       facet_config = blacklight_config.facet_fields[facet_field]
 
@@ -61,7 +63,7 @@ module Blacklight::Solr
         "{!term f=#{solr_field}#{" #{local_params.join(' ')}" unless local_params.empty?}}#{convert_to_term_value(value)}"
       end
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     def convert_to_term_value(value)
       case value

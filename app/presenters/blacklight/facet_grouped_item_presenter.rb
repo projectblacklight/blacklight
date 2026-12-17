@@ -33,6 +33,7 @@ module Blacklight
     end
 
     # @private
+    # rubocop:disable Metrics/AbcSize
     def add_href(_path_options = {})
       return view_context.public_send(facet_config.url_method, facet_config.key, facet_item) if facet_config.url_method
 
@@ -41,5 +42,6 @@ module Blacklight
 
       view_context.search_action_path(new_state)
     end
+    # rubocop:enable Metrics/AbcSize
   end
 end

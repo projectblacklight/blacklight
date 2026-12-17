@@ -163,6 +163,7 @@ module Blacklight::RenderPartialsHelperBehavior
     nil
   end
 
+  # rubocop:disable Metrics/AbcSize
   def find_document_index_template_with_view view_type, locals
     document_index_path_templates.each do |str|
       partial = format(str, index_view_type: view_type)
@@ -175,6 +176,7 @@ module Blacklight::RenderPartialsHelperBehavior
     end
     nil
   end
+  # rubocop:enable Metrics/AbcSize
 
   ##
   # @param key fetches or writes data to a cache, using the given key.

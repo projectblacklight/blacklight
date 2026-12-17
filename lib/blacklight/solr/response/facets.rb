@@ -189,6 +189,7 @@ module Blacklight::Solr::Response::Facets
   ##
   # Convert Solr's facet_field response into
   # a hash of Blacklight::Solr::Response::Facet::FacetField objects
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def facet_field_aggregations
     list_as_hash(facet_fields).each_with_object({}) do |(facet_field_name, values), hash|
       items = values.map do |value, hits|
@@ -220,10 +221,12 @@ module Blacklight::Solr::Response::Facets
       end
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   ##
   # Aggregate Solr's facet_query response into the virtual facet fields defined
   # in the blacklight configuration
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def facet_query_aggregations
     return {} unless blacklight_config
 
@@ -244,7 +247,9 @@ module Blacklight::Solr::Response::Facets
       hash[field_name] = facet_field
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
   def facet_query_aggregations_from_json(facet_field)
     return [] unless self['facets']
 
@@ -258,10 +263,12 @@ module Blacklight::Solr::Response::Facets
       Blacklight::Solr::Response::Facets::FacetItem.new(value: facet_key, hits: data[:count], label: facet_field.query[facet_key][:label])
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 
   ##
   # Convert Solr's facet_pivot response into
   # a hash of Blacklight::Solr::Response::Facet::FacetField objects
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
   def facet_pivot_aggregations
     facet_pivot.each_with_object({}) do |(field_name, values), hash|
       next unless blacklight_config && !blacklight_config.facet_fields[field_name]
@@ -278,6 +285,7 @@ module Blacklight::Solr::Response::Facets
       end
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 
   ##
   # Recursively parse the pivot facet response to build up the full pivot tree
@@ -289,6 +297,7 @@ module Blacklight::Solr::Response::Facets
     Blacklight::Solr::Response::Facets::FacetItem.new(value: lst[:value], hits: lst[:count], field: lst[:field], items: items, fq: parent_fq)
   end
 
+  # rubocop:disable Metrics/AbcSize
   def construct_json_nested_facet_fields(bucket, parent_fq = {})
     bucket.select { |_, nested| nested.is_a?(Hash) && nested.key?('buckets') }.map do |facet_field_name, nested|
       nested['buckets'].map do |subbucket|
@@ -299,11 +308,13 @@ module Blacklight::Solr::Response::Facets
       end
     end.flatten
   end
+  # rubocop:enable Metrics/AbcSize
 
   def has_json_nested_facets?(bucket)
     bucket.any? { |_, nested| nested.is_a?(Hash) && nested.key?('buckets') }
   end
 
+  # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity
   def json_facet_aggregations
     return {} unless self['facets']
 
@@ -331,4 +342,5 @@ module Blacklight::Solr::Response::Facets
       hash[facet_field_name] = facet_field
     end
   end
+  # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity
 end

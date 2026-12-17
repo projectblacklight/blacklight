@@ -28,6 +28,7 @@ module Blacklight
     # Get the displayable version of a facet's value
     #
     # @return [String]
+    # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity
     def label
       label_source = facet_item.respond_to?(:label) ? facet_item.label : facet_item
       if facet_config.helper_method
@@ -44,5 +45,6 @@ module Blacklight
         label_value.compact.join(" » ")
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/PerceivedComplexity
   end
 end

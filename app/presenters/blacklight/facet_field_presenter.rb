@@ -90,6 +90,7 @@ module Blacklight
     # to supply f.fieldname.facet.limit values in solr request (no @response
     # available), and used in display (with @response available) to create
     # a facet paginator with the right limit.
+    # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity
     def facet_limit
       return unless facet_field.limit
 
@@ -107,6 +108,7 @@ module Blacklight
         facet_field.limit == true ? DEFAULT_FACET_LIMIT : facet.limit
       end
     end
+    # rubocop:enable Metrics/AbcSize, Metrics/PerceivedComplexity
 
     delegate :blacklight_config, to: :search_state
   end
