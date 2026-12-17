@@ -17,5 +17,12 @@ module Blacklight
 
       generate generator, generated_options if generator
     end
+
+    # Bootstrap 5 does not compile with Dart Sass 2
+    def pin_sass
+      return unless File.exist?('app/assets/stylesheets/application.bootstrap.scss')
+
+      run 'yarn add sass@^1'
+    end
   end
 end
