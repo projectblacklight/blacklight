@@ -118,6 +118,7 @@ hu:
           post_label: " "
           title: Célzott keresési lehetőségek
         submit: Keresés
+        voice_search: Hangalapú keresés
       group:
         more: több »
       header: Keresés

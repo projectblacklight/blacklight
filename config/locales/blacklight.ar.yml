@@ -130,6 +130,7 @@ ar:
           post_label: عن
           title: خيارات البحث المستهدفة
         submit: بحث
+        voice_search: البحث الصوتي
       group:
         more: المزيد »
       header: ابحث

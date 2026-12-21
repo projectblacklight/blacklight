@@ -139,6 +139,7 @@ en:
           post_label: for
           title: Targeted search options
         submit: Search
+        voice_search: Search by voice
       group:
         more: more »
       header: Search

@@ -120,6 +120,7 @@ es:
           post_label: para
           title: Opciones de Búsqueda temática
         submit: Buscar
+        voice_search: Búsqueda por voz
       group:
         more: más »
       header: Buscar

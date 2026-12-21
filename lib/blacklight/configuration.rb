@@ -333,6 +333,13 @@ module Blacklight
       # @return [Boolean]
       property :enable_search_bar_autofocus, default: false
 
+      # @!attribute voice_search_enabled
+      # @since v9.4.0
+      # @return [Boolean] Whether to show a button for searching by voice in browsers that support
+      #   the SpeechRecognition API. Some browsers (e.g. Chrome) send the audio to a remote service
+      #   for transcription.
+      property :voice_search_enabled, default: false
+
       # List the request parameters that compose the SearchState.
       # If you use a plugin that adds to the search state, then you can add the parameters
       # by modifiying this field.

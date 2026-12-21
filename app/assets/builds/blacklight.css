@@ -180,6 +180,17 @@ main {
   display: flex;
 }
 
+.voice-search-btn {
+  align-items: center;
+  display: flex;
+}
+.voice-search-btn.btn-outline-secondary {
+  --bs-btn-border-color: var(--bs-border-color);
+}
+.voice-search-btn[aria-pressed=true] .blacklight-icons-mic, .voice-search-btn[aria-pressed=false] .blacklight-icons-mic_fill {
+  display: none;
+}
+
 .search-field,
 .search-q {
   scroll-margin: 5rem;

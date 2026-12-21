@@ -118,6 +118,7 @@ nl:
           post_label: voor
           title: Gerichte zoekopties
         submit: Zoeken
+        voice_search: Spraakgestuurd zoeken
       group:
         more: meer »
       header: Zoek

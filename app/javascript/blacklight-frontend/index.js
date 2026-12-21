@@ -4,6 +4,7 @@ import ColorThemeSwitcher from 'blacklight-frontend/color_theme_switcher'
 import FacetSuggest from 'blacklight-frontend/facet_suggest'
 import Modal from 'blacklight-frontend/modal'
 import SearchContext from 'blacklight-frontend/search_context'
+import VoiceSearch from 'blacklight-frontend/voice_search'
 import Core from 'blacklight-frontend/core'
 
 export default {
@@ -13,6 +14,7 @@ export default {
   FacetSuggest,
   Modal,
   SearchContext,
+  VoiceSearch,
   Core,
   onLoad: Core.onLoad,
 }
