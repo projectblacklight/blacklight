@@ -640,6 +640,23 @@ RSpec.describe Blacklight::Configuration, :api do
     end
   end
 
+  describe '#feed_enabled?' do
+    it 'enables the rss and atom feeds by default' do
+      expect(config.feed_enabled?(:rss)).to be true
+      expect(config.feed_enabled?(:atom)).to be true
+    end
+
+    it 'is false when feeds are disabled' do
+      config.feeds_enabled = false
+      expect(config.feed_enabled?(:rss)).to be false
+    end
+
+    it 'is false when the format has been removed from the view configuration' do
+      config.view.delete_field(:rss)
+      expect(config.feed_enabled?(:rss)).to be false
+    end
+  end
+
   describe '#view_config' do
     before do
       config.index.title_field = 'title_tsim'
