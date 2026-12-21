@@ -61,6 +61,11 @@ class <%= controller_name.classify %>Controller < ApplicationController
     # items to show per page, each number in the array represent another option to choose from.
     #config.per_page = [10,20,50,100]
 
+    # highest page number a user may request; deeper pages respond with 400 Bad Request.
+    # if not set, defaults to the deepest page Solr can serve.
+    # Deep paging is expensive for Solr, so consider lowering it to a value like 1000.
+    #config.max_page = 1000
+
     # solr field configuration for search results/index views
     config.index.title_field = 'title_tsim'
     # config.index.display_type_field = 'format'
