@@ -10,18 +10,18 @@ module Blacklight::CatalogHelperBehavior
 
   # @param [Hash] options
   # @option options :route_set the route scope to use when constructing the link
-  # @return [String, nil] nil if the rss view has been removed from the configuration
+  # @return [String, nil] nil if feeds are disabled or the rss view has been removed from the configuration
   def rss_feed_link_tag(options = {})
-    return unless blacklight_config.view.key?(:rss)
+    return unless blacklight_config.feed_enabled?(:rss)
 
     auto_discovery_link_tag(:rss, feed_link_url('rss', options), title: t('blacklight.search.rss_feed'))
   end
 
   # @param [Hash] options
   # @option options :route_set the route scope to use when constructing the link
-  # @return [String, nil] nil if the atom view has been removed from the configuration
+  # @return [String, nil] nil if feeds are disabled or the atom view has been removed from the configuration
   def atom_feed_link_tag(options = {})
-    return unless blacklight_config.view.key?(:atom)
+    return unless blacklight_config.feed_enabled?(:atom)
 
     auto_discovery_link_tag(:atom, feed_link_url('atom', options), title: t('blacklight.search.atom_feed'))
   end
