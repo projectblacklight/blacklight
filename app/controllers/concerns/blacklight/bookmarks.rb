@@ -51,6 +51,8 @@ module Blacklight::Bookmarks
     @bookmarks = token_or_current_or_guest_user.bookmarks
 
     super
+
+    redirect_to_last_page if request.format.html? && !performed?
   end
 
   def update
@@ -146,6 +148,15 @@ module Blacklight::Bookmarks
   end
 
   private
+
+  # Removing bookmarks can leave the requested page past the end of the list
+  def redirect_to_last_page
+    last_page = @response&.total_pages if search_state.page > 1
+    return unless last_page&.positive? && search_state.page > last_page
+
+    flash.keep
+    redirect_to "#{request.path}?#{request.query_parameters.merge('page' => last_page).to_query}"
+  end
 
   def verify_user
     return if current_or_guest_user || (action_name == "index" && token_or_current_or_guest_user)
