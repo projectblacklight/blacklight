@@ -24,6 +24,19 @@ RSpec.describe "Bookmarks" do
     expect(page).to have_text 'You have no bookmarks'
   end
 
+  it "goes to the last page of bookmarks when the current page no longer exists" do
+    %w[2007020969 2009373513].each do |id|
+      visit solr_document_path(id)
+      click_on 'Bookmark'
+    end
+    visit bookmarks_path(per_page: 1, page: 2)
+    click_on 'Remove bookmark'
+
+    expect(page).to have_current_path(bookmarks_path(page: 1, per_page: 1))
+    expect(page).to have_text 'Successfully removed bookmark.'
+    expect(page).to have_button 'Remove bookmark', count: 1
+  end
+
   it "add and remove bookmarks from search results" do
     sign_in 'user1'
     visit root_path
